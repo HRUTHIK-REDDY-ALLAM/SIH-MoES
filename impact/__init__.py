@@ -1,1 +1,1 @@
-"""Varsha — Impact assessment package (to be implemented in Milestone 6)."""
+"""Varsha: from rain to the field. Soil water, sowing, and the advice rules."""

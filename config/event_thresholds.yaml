@@ -1,50 +1,35 @@
 # =============================================================================
-# Varsha — Event Threshold Configuration
-# All meteorological and agronomic thresholds in one place.
-# Modify these to tune event detection without changing code.
+# Varsha: what each event means. Used for training labels, forecasts, hindcast
+# verification and the observed season, so a probability and its check always
+# talk about the same thing.
 # =============================================================================
 
-# --- Rainfall thresholds (mm/day) ---
-rainfall:
-  rainy_day: 2.5            # >= this is a "rainy day" (IMD definition)
-  heavy: 64.5               # Heavy rainfall (IMD)
-  very_heavy: 115.6          # Very heavy rainfall (IMD)
-  extremely_heavy: 204.5     # Extremely heavy rainfall (IMD)
+rainfall:                       # India Meteorological Department day classes, mm in 24 h
+  rainy_day: 2.5
+  heavy: 64.5
+  very_heavy: 115.6
+  extremely_heavy: 204.5
 
-# --- Monsoon onset ---
-onset:
-  search_start_doy: 135      # May 15 = day-of-year 135 (start looking)
-  search_end_doy: 213        # August 1 = day-of-year 213 (give up)
-  min_rain_mm: 20.0          # Minimum accumulated rain
-  consecutive_days: 3        # Over this many consecutive days
-  # Post-onset verification window
-  verification_window_days: 30
+onset:                          # Agronomic onset, Moron & Robertson (2014), Int. J. Climatology 34
+  search_start: [5, 15]         # month, day: earlier storms are pre-monsoon showers
+  search_end: [9, 15]
+  wet_spell_days: 5             # first day >= 1 mm and 5-day total >= the mandal's usual wet spell
+  first_day_mm: 1.0             # (usual = mean of all 5-day wet spells, May-October 1991-2020: 28 to 77 mm)
+  false_start:                  # the rains fail after the first wet spell:
+    window_days: 30             # within 30 days ...
+    dry_days: 10                # ... a 10-day stretch ...
+    max_total_mm: 5.0           # ... with less than 5 mm in all
 
-# --- False onset ---
-false_onset:
-  dry_spell_threshold_days: 7    # Dry spell of >= N days after onset
-  verification_window_days: 30   # Within this window after onset date
-  min_rain_threshold: 2.5        # Daily rain < this counts as dry
-
-# --- Dry spells ---
 dry_spell:
-  thresholds_days: [7, 10, 14]   # Report dry spells of these lengths
-  min_rain_threshold: 2.5        # Daily rain < this counts as dry
+  min_days: 7                   # consecutive days below rainy_day
+  week_days: 5                  # a "dry-spell week" has at least 5 of its 7 days inside such a spell
+  long_days: 14                 # ICAR-CRIDA contingency plans call 2 rainless weeks a mid-season drought
 
-# --- Monsoon season ---
-season:
-  start_month: 6              # June
-  start_day: 1
-  end_month: 9                # September
-  end_day: 30
-  # Extended season for onset search (May-Oct)
-  extended_start_month: 5
-  extended_start_day: 15
-  extended_end_month: 10
-  extended_end_day: 31
+regime:                         # State-wide spells, June to September, on the mean rain of all mandals
+  active_z: 1.0                 # active: standardised anomaly above +1 for 3+ days (Rajeevan et al. 2010)
+  break_mm: 2.5                 # break: state mean below a rainy day for 5+ days. The national -1 rule can never
+  active_days: 3                # be met over an area this small, because daily rain cannot fall below zero
+  break_days: 5
 
-# --- Forecast horizons ---
 forecast:
-  horizons_days: [7, 14, 21, 30]   # Week 1, 2, 3, 4
-  ensemble_members: 1000            # Stochastic weather generator members
-  confidence_levels: [0.1, 0.25, 0.5, 0.75, 0.9]
+  weeks: 4                      # week 1 = days 1-7 after the issue date, and so on

@@ -1,0 +1,76 @@
+# =============================================================================
+# Varsha: the fixed parts of SMS, WhatsApp and phone notifications, and the bot's replies.
+# The advice itself comes from advisory_rules.yaml. Keep every text short: a Telugu or
+# Hindi SMS holds only 67 letters per part.
+# =============================================================================
+
+sms:                       # one SMS: place, date, crop, what to do
+  en: "VARSHA {place}, {date}. {crop}: {title}. {text} {action} Send STOP to end."
+  te: "వర్ష {place}, {date}. {crop}: {title}. {text} {action} ఆపడానికి STOP పంపండి."
+  hi: "वर्षा {place}, {date}। {crop}: {title}। {text} {action} बंद करने के लिए STOP भेजें।"
+
+head: {en: "VARSHA {place}, {date}", te: "వర్ష {place}, {date}", hi: "वर्षा {place}, {date}"}
+note: {en: "Note from the agriculture officer: {note}", te: "వ్యవసాయ అధికారి సూచన: {note}", hi: "कृषि अधिकारी की सूचना: {note}"}
+more: {en: "Full forecast: {url}", te: "పూర్తి సూచన: {url}", hi: "पूरा पूर्वानुमान: {url}"}
+stop: {en: "Send STOP to end.", te: "ఆపడానికి STOP పంపండి.", hi: "बंद करने के लिए STOP भेजें।"}
+
+replies:
+  joined:
+    en: "You will get Varsha rain advice for {place} ({crop}). We write only when the advice changes, or once a week."
+    te: "{place} ({crop}) కోసం మీకు వర్ష సలహాలు వస్తాయి. సలహా మారినప్పుడు, లేదా వారానికి ఒకసారి మాత్రమే పంపుతాం."
+    hi: "आपको {place} ({crop}) के लिए वर्षा सलाह मिलेगी। सलाह बदलने पर या हफ्ते में एक बार ही संदेश भेजेंगे।"
+  need_place:
+    en: "Please send the name of your mandal and your crop. Example: HANWADA COTTON"
+    te: "దయచేసి మీ మండలం పేరు, పంట పేరు పంపండి. ఉదాహరణ: హన్వాడ పత్తి"
+    hi: "कृपया अपने मंडल और फसल का नाम भेजें। उदाहरण: HANWADA कपास"
+  which_place:
+    en: "More than one place matches. Please send one of these: {options}"
+    te: "ఈ పేరుతో ఒకటి కంటే ఎక్కువ ఊళ్లు ఉన్నాయి. వీటిలో ఒకటి పంపండి: {options}"
+    hi: "इस नाम की एक से ज्यादा जगहें हैं। इनमें से एक भेजें: {options}"
+  stopped:
+    en: "Your messages have ended and your number has been deleted. Send your mandal and crop to join again."
+    te: "మీకు ఇకపై సందేశాలు రావు. మీ నంబర్ తొలగించాం. మళ్ళీ చేరడానికి మీ మండలం, పంట పేరు పంపండి."
+    hi: "अब आपको संदेश नहीं मिलेंगे और आपका नंबर हटा दिया गया है। फिर जुड़ने के लिए मंडल और फसल का नाम भेजें।"
+  help:
+    en: "Varsha: send your mandal and crop to join (HANWADA COTTON). ADVICE: today's advice. RAIN 12: report 12 mm of rain. NO RAIN: report a dry day. SOWN 20/6: your sowing date. TELUGU or HINDI: change language. STOP: end."
+    te: "వర్ష: చేరడానికి మండలం, పంట పంపండి (హన్వాడ పత్తి). ADVICE: నేటి సలహా. RAIN 12: 12 మి.మీ. వర్షం పడిందని చెప్పండి. NO RAIN: వాన పడలేదు. SOWN 20/6: విత్తిన తేదీ. ENGLISH లేదా HINDI: భాష మార్చండి. STOP: ఆపండి."
+    hi: "वर्षा: जुड़ने के लिए मंडल और फसल भेजें (HANWADA कपास)। ADVICE: आज की सलाह। RAIN 12: 12 मिमी बारिश बताएं। NO RAIN: बारिश नहीं हुई। SOWN 20/6: बुवाई की तारीख। TELUGU या ENGLISH: भाषा बदलें। STOP: बंद करें।"
+  thanks_rain:
+    en: "Thank you. Your rain report for {place} has been saved."
+    te: "ధన్యవాదాలు. {place} వర్ష సమాచారం నమోదైంది."
+    hi: "धन्यवाद। {place} की बारिश की जानकारी दर्ज हो गई।"
+  no_forecast:
+    en: "Today's forecast is not ready yet. Please try again in one hour."
+    te: "ఈరోజు సూచన ఇంకా సిద్ధం కాలేదు. దయచేసి ఒక గంట తర్వాత ప్రయత్నించండి."
+    hi: "आज का पूर्वानुमान अभी तैयार नहीं है। कृपया एक घंटे बाद कोशिश करें।"
+  test:
+    en: "Varsha test message. Your message service works."
+    te: "వర్ష పరీక్ష సందేశం. మీ సందేశ సేవ పనిచేస్తోంది."
+    hi: "वर्षा परीक्षण संदेश। आपकी संदेश सेवा काम कर रही है।"
+
+# Words farmers use. English, romanised Telugu and Hindi, Telugu script, Devanagari.
+words:
+  stop: [stop, unsubscribe, end, quit, cancel, aapu, aapandi, band, ఆపు, ఆపండి, వద్దు, बंद, रोको]
+  help: [help, info, "?", sahayam, madad, సహాయం, मदद, सहायता]
+  advice: [advice, salaha, salah, forecast, today, సలహా, సూచన, सलाह, पूर्वानुमान]
+  rain: [rain, varsham, vana, vaana, barish, baarish, వర్షం, వాన, बारिश, वर्षा]
+  negative: ["no", "not", ledu, padaledu, nahi, nahin, లేదు, పడలేదు, नहीं, नही]
+  yesterday: [yesterday, ninna, kal, నిన్న, कल]
+  mm: [mm, "మి.మీ", "మి.మీ.", మిమీ, मिमी, "मि.मी", "मि.मी."]
+  cm: [cm, cms, "సెం.మీ", "సెం.మీ.", సెంమీ, सेमी, "से.मी", "से.मी."]
+  sown: [sown, sowed, vittanu, vittina, boya, boyi, విత్తాను, విత్తిన, बोया, बोई, बुवाई]
+  filler: [varsha, join, start, is, am, from, near, hello, hi there, subscribe, crop, village, mandal, my, in, "on", at, of, the, for, and, soil, field, please, farmer, lo, వర్ష, వర్షా, మండలం, గ్రామం, పంట, నేల, मंडल, गांव, फसल, मिट्टी, में]
+  lang:
+    en: [en, english, angla, ఇంగ్లీష్, अंग्रेजी]
+    te: [te, telugu, తెలుగు, तेलुगु]
+    hi: [hi, hindi, హిందీ, हिंदी, हिन्दी]
+  soil:
+    heavy: [black, heavy, nalla, nallaregadi, kali, kaali, నల్ల, నల్లరేగడి, काली, भारी]
+    light: [red, light, sandy, erra, lal, laal, ఎర్ర, ఇసుక, लाल, हल्की, रेतीली]
+  crop:
+    cotton: [cotton, patti, pathi, kapas, పత్తి, कपास]
+    redgram: [redgram, "red gram", kandi, kandulu, tur, toor, arhar, "pigeon pea", కంది, కందులు, अरहर, तूर, तुअर]
+    maize: [maize, corn, makka, mokkajonna, "mokka jonna", మొక్కజొన్న, "మొక్క జొన్న", मक्का, भुट्टा]
+    soybean: [soybean, soyabean, soya, "soya bean", సోయా, సోయాబీన్, सोया, सोयाबीन]
+    greengram: [greengram, "green gram", moong, mung, pesara, pesalu, పెసర, పెసలు, मूंग, मूँग]
+    paddy: [paddy, rice, vari, dhan, dhaan, వరి, धान, चावल]

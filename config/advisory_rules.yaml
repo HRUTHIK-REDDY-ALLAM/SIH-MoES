@@ -1,203 +1,309 @@
 # =============================================================================
-# Varsha — Advisory Rules (expert system)
-# Based on ICAR-CRIDA District Agriculture Contingency Plans for Telangana.
-# These are DETERMINISTIC rules evaluated in priority order. Probabilities come
-# from the hybrid forecast; seedling survival comes from the analog ensemble +
-# FAO-56 water balance. An LLM/MT engine may only rephrase text, never decide.
+# Varsha: what to tell the farmer. A small, readable expert system.
 #
-# Telugu and Hindi texts were drafted for the prototype and must be reviewed
-# by a native-speaking agronomist (KVK / PJTSAU) before field use.
+# impact/advisory_engine.py picks one main advice (and at most one extra) for each
+# mandal, crop, soil and growth stage. The website and the messages use the texts
+# below, so both always say the same thing.
+#
+# level   go (green)  wait (amber)  act (red)  info (blue)
+# check   how the advice is scored on past seasons:
+#           alive / lost   seedlings sown that day lived / died
+#           dry1 / dry2    a dry-spell week came in week 1 / week 2
+#           heavy1         a day of 64.5 mm or more came in week 1
+#           calm           neither came in week 1
+#
+# Telugu and Hindi were written for this project. A native-speaking agronomist
+# (KVK, PJTSAU) should review them before field use.
 # =============================================================================
 
-# --- Cost-loss decision framework ---
-# Sowing now risks losing seed + sowing cost (L) if seedlings fail; waiting
-# costs some yield (C). Sow only if P(seedling failure) < C/L, i.e.
-#   seedling_survival_probability > 1 - cost_loss_ratio
-decision_framework:
-  default_cost_loss_ratio: 0.35
-  overrides:
-    cotton: 0.30       # expensive Bt seed -> lower tolerance for failure
-    soybean: 0.35
-    groundnut: 0.30    # costly seed, very sensitive to false onset
-    paddy: 0.40        # nursery is cheap to redo; transplanting comes later
+sources:
+  pjtsau: {name: "PJTSAU sowing advice for kharif crops", url: "https://telanganatoday.com/pjtsau-suggests-farming-methods-for-six-crops-for-kharif-season"}
+  crida_nalgonda: {name: "ICAR-CRIDA contingency plan, Nalgonda", url: "https://icar-crida.res.in/CP/Telangana/AP10-Nalgonda%2031.1.2011.pdf"}
+  crida_mahabubnagar: {name: "ICAR-CRIDA contingency plan, Mahabubnagar", url: "https://icar-crida.res.in/CP/Telangana/AP8-Mahabubnagar%2031.1.2011.pdf"}
+  crida_karimnagar: {name: "ICAR-CRIDA contingency plan, Karimnagar", url: "https://icar-crida.res.in/CP/Telangana/AP15-Karimnagar%2031.1.2011.pdf"}
+  crida_khammam: {name: "ICAR-CRIDA contingency plan, Khammam", url: "https://icar-crida.res.in/CP/Telangana/AP16-Khammam%2031.1.2011.pdf"}
 
-# --- Rule thresholds (evaluated in this order) ---
-rules:
-  very_heavy_alert:           # any crop, any stage
-    action: ALERT
-    priority: 1
-    very_heavy_rain_probability_7d_min: 0.30
-  switch_crop:                # not sown and the sowing window has closed or onset is very late
-    action: SWITCH
-    priority: 2
-    days_after_latest_sowing: 0
-    late_onset_doy: 196       # after July 15 with no established onset
-    onset_probability_14d_max: 0.40
-  resow_alert:                # sown, seedlings exposed to a long break
-    action: RESOW_ALERT
-    priority: 2
-    stages: [initial]
-    dry_spell_probability_14d_min: 0.50
-  sow_go:                     # not sown, inside the window, onset signal present, and:
-    action: SOW
-    priority: 3
-    onset_probability_7d_min: 0.70        # ... or onset already provisional/established
-    min_soil_moisture: 0.20               # enough moisture in the root zone to sow
-    min_rain_last_14d_mm: 50              # ICAR-CRIDA: sow only after ~50 mm of cumulative rain
-    false_onset_given_onset_max: 0.95     # veto only when the rains are almost certain to fail;
-                                          # otherwise seedling survival (water balance) decides
-    # plus: P(seedling survival | sow today) > 1 - cost_loss_ratio (decision_framework)
-  sow_wait:                   # onset signal present but survival / soil / false-onset checks fail
-    action: WAIT
-    priority: 3
-    wait_days: 7
-  protect:
-    action: PROTECT
-    priority: 3
-    stages: [initial, development]
-    dry_spell_probability_7d_min: 0.60
-  irrigate:
-    action: IRRIGATE
-    priority: 3
-    stages: [development, mid_season]
-    max_soil_moisture: 0.35
-    dry_spell_probability_7d_min: 0.50
-  heavy_prepare:
-    action: PREPARE
-    priority: 4
-    heavy_rain_probability_7d_min: 0.50
-  break_conserve:
-    action: CONSERVE
-    priority: 4
-    dry_spell_probability_14d_min: 0.60
-    anomaly_vs_climatology_min: 0.12      # break risk must be clearly above normal for the date
-  pre_season:
-    action: WAIT
-    priority: 5
-    days_before_earliest_sowing: 3
-  await_onset:
-    action: WAIT
-    priority: 5
-  normal:
-    action: NORMAL
-    priority: 6
+thresholds:
+  heavy: 0.20            # week 1 chance of a day with 64.5 mm or more (twice the usual)
+  dry: 0.40              # chance of a dry-spell week
+  long_dry: 0.20         # chance that week 1 and week 2 are both dry-spell weeks (twice the usual)
+  harvest_dry: 0.50      # call it harvest weather only when a dry-spell week is more likely than not
+  dry_soil: 0.50         # root zone less than half full
+  last_days: 7           # days before the sowing window closes
 
-# --- Alternative crops when switching / resowing ---
-crop_alternatives:
-  cotton: ["short-duration pigeon pea", "castor"]
-  soybean: ["green gram (moong)", "black gram (urad)"]
-  groundnut: ["sunflower", "sesame"]
-  paddy: ["direct-seeded rice", "finger millet"]
+# What can still be sown when the window for the planned crop has closed (ICAR-CRIDA, onset 6 and 8 weeks late)
+late_crops:
+  until_jul_31: [redgram, castor, sunflower, bajra]
+  until_aug_20: [castor, sunflower, horsegram, cowpea, bajra]
 
-crop_alternatives_i18n:
-  te:
-    cotton: ["తక్కువ కాలపు కంది", "ఆముదం"]
-    soybean: ["పెసర", "మినుము"]
-    groundnut: ["పొద్దుతిరుగుడు", "నువ్వులు"]
-    paddy: ["వెదజల్లే వరి", "రాగి"]
-  hi:
-    cotton: ["कम अवधि की अरहर", "अरंडी"]
-    soybean: ["मूंग", "उड़द"]
-    groundnut: ["सूरजमुखी", "तिल"]
-    paddy: ["सीधी बुवाई वाला धान", "रागी"]
+crop_names:
+  redgram: {en: "red gram", te: "కంది", hi: "अरहर"}
+  castor: {en: "castor", te: "ఆముదం", hi: "अरंडी"}
+  sunflower: {en: "sunflower", te: "పొద్దుతిరుగుడు", hi: "सूरजमुखी"}
+  bajra: {en: "pearl millet", te: "సజ్జ", hi: "बाजरा"}
+  horsegram: {en: "horse gram", te: "ఉలవ", hi: "कुल्थी"}
+  cowpea: {en: "cowpea", te: "అలసంద", hi: "लोबिया"}
 
-# --- Short action words (SMS headline) ---
-action_words:
-  SOW:         {en: "SOW NOW", te: "ఇప్పుడు విత్తండి", hi: "अभी बुवाई करें"}
-  WAIT:        {en: "WAIT, DO NOT SOW YET", te: "ఇంకా విత్తవద్దు", hi: "अभी बुवाई न करें"}
-  SWITCH:      {en: "SWITCH CROP", te: "పంట మార్చండి", hi: "फसल बदलें"}
-  PROTECT:     {en: "PROTECT CROP", te: "పంటను కాపాడండి", hi: "फसल बचाएं"}
-  IRRIGATE:    {en: "GIVE PROTECTIVE IRRIGATION", te: "రక్షణ తడి ఇవ్వండి", hi: "जीवन-रक्षक सिंचाई करें"}
-  CONSERVE:    {en: "CONSERVE MOISTURE", te: "తేమను కాపాడండి", hi: "नमी बचाएं"}
-  PREPARE:     {en: "HEAVY RAIN - PREPARE", te: "భారీ వర్షం - సిద్ధంగా ఉండండి", hi: "भारी बारिश - तैयार रहें"}
-  ALERT:       {en: "VERY HEAVY RAIN ALERT", te: "అతి భారీ వర్ష హెచ్చరిక", hi: "अति भारी वर्षा चेतावनी"}
-  RESOW_ALERT: {en: "RESOWING MAY BE NEEDED", te: "మళ్ళీ విత్తాల్సి రావచ్చు", hi: "दोबारा बुवाई करनी पड़ सकती है"}
-  NORMAL:      {en: "NORMAL - CONTINUE WORK", te: "సాధారణం - పనులు కొనసాగించండి", hi: "सामान्य - काम जारी रखें"}
-
-confidence_words:
-  high:     {en: "high", te: "ఎక్కువ", hi: "उच्च"}
-  moderate: {en: "moderate", te: "మధ్యస్థం", hi: "मध्यम"}
-  low:      {en: "low", te: "తక్కువ", hi: "कम"}
-
-month_names:
+months:
   en: [January, February, March, April, May, June, July, August, September, October, November, December]
   te: [జనవరి, ఫిబ్రవరి, మార్చి, ఏప్రిల్, మే, జూన్, జూలై, ఆగస్టు, సెప్టెంబర్, అక్టోబర్, నవంబర్, డిసెంబర్]
   hi: [जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्टूबर, नवंबर, दिसंबर]
 
-# --- Full advisory texts per rule ---
-messages:
-  sow_go:
-    en: "Monsoon has set in and the coming weeks look favourable. This is a good time to sow {crop}. Chance that seedlings survive if sown now: {survival}%."
-    te: "రుతుపవనాలు ప్రారంభమయ్యాయి, రాబోయే వారాలు అనుకూలంగా ఉన్నాయి. {crop} విత్తడానికి ఇది మంచి సమయం. ఇప్పుడు విత్తితే మొలకలు బతికే అవకాశం: {survival}%."
-    hi: "मानसून आ गया है और आने वाले हफ्ते अनुकूल दिख रहे हैं। {crop} की बुवाई का यह अच्छा समय है। अभी बोने पर पौध बचने की संभावना: {survival}%।"
-  sow_wait:
-    en: "Rain has started but a dry spell of 7+ days is likely within 2 weeks (chance {p_dry_2w}%). Wait about {wait_days} more days before sowing {crop}. If sown now, seedling survival chance is only {survival}%."
-    te: "వర్షాలు మొదలయ్యాయి కానీ 2 వారాల్లో 7+ రోజుల పొడి వాతావరణం వచ్చే అవకాశం ఉంది ({p_dry_2w}%). {crop} విత్తడానికి మరో {wait_days} రోజులు ఆగండి. ఇప్పుడు విత్తితే మొలకలు బతికే అవకాశం {survival}% మాత్రమే."
-    hi: "बारिश शुरू हो गई है, लेकिन 2 हफ्तों में 7+ दिन सूखा पड़ने की संभावना है ({p_dry_2w}%)। {crop} की बुवाई से पहले लगभग {wait_days} दिन और रुकें। अभी बोने पर पौध बचने की संभावना केवल {survival}% है।"
-  await_onset:
-    en: "Monsoon has not set in yet in your area (chance of onset in the next 7 days: {p_onset}%). Do not sow {crop} yet. Sow only after at least 20 mm of rain over 2-3 days."
-    te: "మీ ప్రాంతంలో రుతుపవనాలు ఇంకా ప్రారంభం కాలేదు (రాబోయే 7 రోజుల్లో ప్రారంభం అవకాశం: {p_onset}%). {crop} ఇప్పుడే విత్తవద్దు. 2-3 రోజుల్లో కనీసం 20 మి.మీ. వర్షం పడిన తర్వాతే విత్తండి."
-    hi: "आपके क्षेत्र में अभी मानसून शुरू नहीं हुआ है (अगले 7 दिनों में शुरुआत की संभावना: {p_onset}%)। अभी {crop} की बुवाई न करें। 2-3 दिनों में कम से कम 20 मिमी बारिश के बाद ही बुवाई करें।"
-  pre_season:
-    en: "The sowing window for {crop} opens around {window_start}. Prepare the land and keep quality seed ready. Do not sow on pre-monsoon showers."
-    te: "{crop} విత్తే సమయం సుమారు {window_start} నుండి మొదలవుతుంది. పొలం సిద్ధం చేసుకోండి, మంచి విత్తనాలు దగ్గర ఉంచుకోండి. తొలకరి జల్లులకే విత్తవద్దు."
-    hi: "{crop} की बुवाई का समय लगभग {window_start} से शुरू होगा। खेत तैयार रखें और अच्छे बीज तैयार रखें। मानसून-पूर्व बौछारों पर बुवाई न करें।"
+rules:
+  # --- Not sown yet ----------------------------------------------------------------
+  off_season:
+    level: info
+    source: [crida_nalgonda]
+    title: {en: "No monsoon sowing now", te: "ఇప్పుడు వానాకాలం విత్తే సమయం కాదు", hi: "अभी खरीफ बुवाई का समय नहीं है"}
+    text:
+      en: "{crop} is sown from {start}. The first good rains usually reach your mandal around {usual_onset}."
+      te: "{crop} విత్తే సమయం {start} నుండి మొదలవుతుంది. మీ మండలంలో మొదటి మంచి వర్షాలు సాధారణంగా {usual_onset} ప్రాంతంలో వస్తాయి."
+      hi: "{crop} की बुवाई {start} से होती है। आपके मंडल में पहली अच्छी बारिश आमतौर पर {usual_onset} के आसपास आती है।"
+    do:
+      - {en: "Repair farm ponds, bunds and field channels before the rains.", te: "వర్షాలకు ముందే నీటి కుంటలు, గట్లు, కాలువలు బాగు చేయండి.", hi: "बारिश से पहले खेत तालाब, मेड़ और नालियां ठीक कर लें।"}
+      - {en: "Arrange good seed and test your soil before May.", te: "మే నెలకు ముందే మంచి విత్తనాలు సిద్ధం చేసుకోండి, నేల పరీక్ష చేయించండి.", hi: "मई से पहले अच्छे बीज का इंतज़ाम करें और मिट्टी की जांच कराएं।"}
+
+  prepare:
+    level: wait
+    source: [pjtsau, crida_nalgonda]
+    title: {en: "Too early to sow", te: "ఇప్పుడే విత్తవద్దు, ఇంకా సమయం ఉంది", hi: "अभी बुवाई का समय नहीं आया"}
+    text:
+      en: "The sowing time for {crop} starts on {start}. In {false_rate}% of past years the first rains in your mandal were followed by a long dry gap."
+      te: "{crop} విత్తే సమయం {start} నుండి మొదలవుతుంది. గత సంవత్సరాల్లో {false_rate}% సార్లు మీ మండలంలో తొలి వర్షాల తర్వాత చాలా రోజులు వాన పడలేదు."
+      hi: "{crop} की बुवाई का समय {start} से शुरू होता है। पिछले वर्षों में {false_rate}% बार आपके मंडल में पहली बारिश के बाद लंबा सूखा दौर आया।"
+    do:
+      - {en: "Prepare the field and buy certified seed.", te: "పొలం సిద్ధం చేసుకోండి, ధృవీకరించిన విత్తనాలు కొనుక్కోండి.", hi: "खेत तैयार करें और प्रमाणित बीज खरीद लें।"}
+      - {en: "Do not sow on the first showers.", te: "తొలకరి జల్లులకే విత్తవద్దు.", hi: "पहली बौछारों पर बुवाई न करें।"}
+
+  wait_rain:
+    level: wait
+    check: lost
+    source: [pjtsau]
+    title: {en: "Wait for more rain", te: "ఇంకా వర్షం కోసం ఆగండి", hi: "और बारिश का इंतज़ार करें"}
+    text:
+      en: "Only {rain14} mm of rain fell in the last 14 days. Your soil needs about {need} mm before you sow {crop}."
+      te: "గత 14 రోజుల్లో {rain14} మి.మీ. వర్షం మాత్రమే పడింది. మీ నేలలో {crop} విత్తడానికి సుమారు {need} మి.మీ. వర్షం కావాలి."
+      hi: "पिछले 14 दिनों में केवल {rain14} मिमी बारिश हुई है। आपकी मिट्टी में {crop} की बुवाई के लिए लगभग {need} मिमी बारिश चाहिए।"
+    do:
+      - {en: "Do not sow yet, even if the top soil looks wet.", te: "పైమట్టి తడిగా కనిపించినా ఇప్పుడే విత్తవద్దు.", hi: "ऊपर की मिट्टी गीली दिखे तो भी अभी न बोएं।"}
+      - {en: "Look at the next forecast in 3 to 4 days.", te: "3-4 రోజుల తర్వాత వచ్చే సూచన చూడండి.", hi: "3-4 दिन बाद अगला पूर्वानुमान देखें।"}
+
+  wait_dry:
+    level: wait
+    check: lost
+    source: [pjtsau, crida_mahabubnagar]
+    title: {en: "Wait, seedlings are at risk", te: "ఆగండి, మొలకలకు ప్రమాదం ఉంది", hi: "रुकें, पौधों को खतरा है"}
+    text:
+      en: "Enough rain has fallen, but a dry spell may follow. If you sow {crop} now, the seedlings have a {survival}% chance to survive. Expect up to about {spell} days in a row without rain in the next 4 weeks."
+      te: "తగినంత వర్షం పడింది, కానీ తర్వాత పొడి వాతావరణం రావచ్చు. ఇప్పుడు {crop} విత్తితే మొలకలు బతికే అవకాశం {survival}%. రాబోయే 4 వారాల్లో వరుసగా సుమారు {spell} రోజులు వర్షం లేకపోవచ్చు."
+      hi: "पर्याप्त बारिश हो चुकी है, लेकिन इसके बाद सूखा दौर आ सकता है। अभी {crop} बोने पर पौधों के बचने की संभावना {survival}% है। अगले 4 हफ्तों में लगातार लगभग {spell} दिन बारिश न होने का अनुमान है।"
+    do:
+      - {en: "Wait for the next forecast before you sow.", te: "విత్తే ముందు తదుపరి సూచన కోసం ఆగండి.", hi: "बुवाई से पहले अगले पूर्वानुमान का इंतज़ार करें।"}
+      - {en: "You can sow now if you have water to irrigate for the first month.", te: "మొదటి నెలకు నీటి వసతి ఉంటే ఇప్పుడు విత్తవచ్చు.", hi: "पहले महीने सिंचाई का साधन हो तो अभी बो सकते हैं।"}
+
+  last_days:
+    level: act
+    check: lost
+    source: [pjtsau, crida_nalgonda]
+    title: {en: "Last days to sow, but risky", te: "విత్తడానికి చివరి రోజులు, కానీ ప్రమాదం ఉంది", hi: "बुवाई के आखिरी दिन, पर खतरा है"}
+    text:
+      en: "The sowing time for {crop} ends on {end}. If you sow now, the seedlings have a {survival}% chance to survive."
+      te: "{crop} విత్తే సమయం {end} వరకు మాత్రమే. ఇప్పుడు విత్తితే మొలకలు బతికే అవకాశం {survival}%."
+      hi: "{crop} की बुवाई का समय {end} तक ही है। अभी बोने पर पौधों के बचने की संभावना {survival}% है।"
+    do:
+      - {en: "Sow now only if you can give one or two life-saving irrigations.", te: "ఒకటి రెండు రక్షక తడులు ఇవ్వగలిగితేనే ఇప్పుడు విత్తండి.", hi: "एक-दो जीवन-रक्षक सिंचाई दे सकें तभी अभी बोएं।"}
+      - {en: "Otherwise plan another crop: {alternatives}.", te: "లేకపోతే వేరే పంట వేయండి: {alternatives}.", hi: "नहीं तो दूसरी फसल लगाएं: {alternatives}।"}
+
+  sow_now:
+    level: go
+    check: alive
+    source: [pjtsau]
+    title: {en: "Good time to sow", te: "విత్తడానికి మంచి సమయం", hi: "बुवाई का अच्छा समय"}
+    text:
+      en: "{rain14} mm of rain fell in the last 14 days. If you sow {crop} now, the seedlings have a {survival}% chance to survive."
+      te: "గత 14 రోజుల్లో {rain14} మి.మీ. వర్షం పడింది. ఇప్పుడు {crop} విత్తితే మొలకలు బతికే అవకాశం {survival}%."
+      hi: "पिछले 14 दिनों में {rain14} मिमी बारिश हुई है। अभी {crop} बोने पर पौधों के बचने की संभावना {survival}% है।"
+    do:
+      - {en: "Sow in the next 3 to 4 days while the soil is moist.", te: "నేల తేమగా ఉన్నప్పుడే, రాబోయే 3-4 రోజుల్లో విత్తండి.", hi: "मिट्टी नम रहते अगले 3-4 दिनों में बुवाई करें।"}
+      - {en: "Treat the seed before sowing.", te: "విత్తే ముందు విత్తనశుద్ధి చేయండి.", hi: "बुवाई से पहले बीज उपचार करें।"}
+
   switch_crop:
-    en: "The sowing window for {crop} has closed or the monsoon is badly delayed. Switch to a short-duration crop such as {alternative_crop}."
-    te: "{crop} విత్తే సమయం దాటిపోయింది లేదా రుతుపవనాలు చాలా ఆలస్యం అయ్యాయి. {alternative_crop} వంటి తక్కువ కాలపు పంటకు మారండి."
-    hi: "{crop} की बुवाई का समय निकल गया है या मानसून बहुत देर से है। {alternative_crop} जैसी कम अवधि की फसल लगाएं।"
-  resow_alert:
-    en: "A long dry spell (14+ days) is likely (chance {p_dry14}%). Young {crop} seedlings may die. Keep seed of {alternative_crop} ready to resow when rain returns."
-    te: "సుదీర్ఘ పొడి వాతావరణం (14+ రోజులు) వచ్చే అవకాశం ఉంది ({p_dry14}%). చిన్న {crop} మొలకలు ఎండిపోవచ్చు. వర్షం తిరిగి రాగానే మళ్ళీ విత్తడానికి {alternative_crop} విత్తనాలు సిద్ధంగా ఉంచుకోండి."
-    hi: "लंबा सूखा (14+ दिन) पड़ने की संभावना है ({p_dry14}%)। {crop} के छोटे पौधे सूख सकते हैं। बारिश लौटने पर दोबारा बुवाई के लिए {alternative_crop} के बीज तैयार रखें।"
-  protect:
-    en: "A dry spell of 7+ days is likely this week (chance {p_dry}%) while {crop} is at a sensitive stage. Do inter-cultivation or mulching to save soil moisture and postpone fertiliser."
-    te: "ఈ వారం 7+ రోజుల పొడి వాతావరణం వచ్చే అవకాశం ఉంది ({p_dry}%). {crop} సున్నిత దశలో ఉంది. నేల తేమను కాపాడేందుకు అంతర కృషి లేదా మల్చింగ్ చేయండి, ఎరువులు వాయిదా వేయండి."
-    hi: "इस हफ्ते 7+ दिन सूखा पड़ने की संभावना है ({p_dry}%) और {crop} संवेदनशील अवस्था में है। नमी बचाने के लिए निराई-गुड़ाई या मल्चिंग करें और उर्वरक देना टालें।"
-  irrigate:
-    en: "Soil moisture is low and little rain is expected (dry-spell chance {p_dry}%). Give a protective irrigation to {crop} from a farm pond or borewell if available."
-    te: "నేలలో తేమ తక్కువగా ఉంది, వర్షం తక్కువగా పడే అవకాశం ఉంది (పొడి వాతావరణం అవకాశం {p_dry}%). అందుబాటులో ఉంటే ఫారం పాండ్ లేదా బోరు నుండి {crop}కు రక్షణ తడి ఇవ్వండి."
-    hi: "मिट्टी में नमी कम है और बारिश कम होने की संभावना है (सूखे की संभावना {p_dry}%)। उपलब्ध हो तो खेत तालाब या बोरवेल से {crop} में जीवन-रक्षक सिंचाई करें।"
-  break_conserve:
-    en: "A monsoon break is likely to start within {days_ahead} days, with little rain for 1-2 weeks. Conserve soil moisture and delay top-dressing of fertiliser for {crop}."
-    te: "{days_ahead} రోజుల్లో రుతుపవనాల విరామం మొదలయ్యే అవకాశం ఉంది, 1-2 వారాలు వర్షం తక్కువగా ఉంటుంది. నేల తేమను కాపాడండి, {crop}కు పై ఎరువు వేయడం వాయిదా వేయండి."
-    hi: "{days_ahead} दिनों में मानसून में विराम शुरू होने की संभावना है, 1-2 हफ्ते बारिश कम रहेगी। मिट्टी की नमी बचाएं और {crop} में ऊपरी खाद देना टालें।"
-  heavy_prepare:
-    en: "Heavy rain (65+ mm in a day) is likely in the next 7 days (chance {p_heavy}%). Clear field drains, avoid spraying and fertiliser application, and keep harvested produce covered."
-    te: "రాబోయే 7 రోజుల్లో భారీ వర్షం (ఒక రోజులో 65+ మి.మీ.) పడే అవకాశం ఉంది ({p_heavy}%). పొలంలో నీరు బయటకు పోయే కాలువలు శుభ్రం చేయండి, పురుగుమందు పిచికారీ మరియు ఎరువులు వేయడం ఆపండి."
-    hi: "अगले 7 दिनों में भारी बारिश (एक दिन में 65+ मिमी) की संभावना है ({p_heavy}%)। खेत की नालियां साफ करें, छिड़काव और खाद डालना टालें, कटी फसल ढककर रखें।"
-  very_heavy_alert:
-    en: "VERY HEAVY RAIN WARNING: 115+ mm in a day is possible in the next 7 days (chance {p_vheavy}%). Risk of waterlogging and crop damage. Drain fields and move produce and animals to safety."
-    te: "అతి భారీ వర్ష హెచ్చరిక: రాబోయే 7 రోజుల్లో ఒక రోజులో 115+ మి.మీ. వర్షం పడే అవకాశం ఉంది ({p_vheavy}%). పొలాల్లో నీరు నిలిచి పంట నష్టం జరగవచ్చు. నీటిని బయటకు పంపండి, పంట ఉత్పత్తులు మరియు పశువులను సురక్షిత ప్రాంతానికి తరలించండి."
-    hi: "अति भारी वर्षा चेतावनी: अगले 7 दिनों में एक दिन में 115+ मिमी बारिश संभव है ({p_vheavy}%)। जलभराव और फसल नुकसान का खतरा। खेतों से पानी निकालें और उपज व पशुओं को सुरक्षित स्थान पर ले जाएं।"
-  normal:
-    en: "The rainfall outlook is normal for {crop}. Continue planned field operations."
-    te: "{crop}కు వర్షపాత సూచన సాధారణంగా ఉంది. ప్రణాళిక ప్రకారం పొలం పనులు కొనసాగించండి."
-    hi: "{crop} के लिए वर्षा का पूर्वानुमान सामान्य है। योजना के अनुसार खेती के काम जारी रखें।"
+    level: act
+    source: [crida_nalgonda, crida_mahabubnagar, crida_karimnagar]
+    title: {en: "Too late for {crop}, change the crop", te: "{crop} వేయడానికి ఆలస్యమైంది, పంట మార్చండి", hi: "{crop} के लिए देर हो चुकी है, फसल बदलें"}
+    text:
+      en: "The sowing time for {crop} ended on {end}. These crops can still be sown: {alternatives}."
+      te: "{crop} విత్తే సమయం {end}తో ముగిసింది. ఇప్పటికీ వేయగలిగే పంటలు: {alternatives}."
+      hi: "{crop} की बुवाई का समय {end} को खत्म हो गया। ये फसलें अब भी बोई जा सकती हैं: {alternatives}।"
+    do:
+      - {en: "Choose short-duration varieties and keep the rows closer.", te: "తక్కువ కాలపు రకాలు ఎంచుకోండి, వరుసల మధ్య దూరం తగ్గించండి.", hi: "कम अवधि की किस्में चुनें और कतारें पास-पास रखें।"}
+      - {en: "Mulch and open deep furrows to save soil moisture.", te: "నేల తేమ నిలిచేలా మల్చింగ్ చేయండి, లోతైన చాళ్లు తీయండి.", hi: "मिट्टी की नमी बचाने के लिए मल्चिंग करें और गहरी नालियां बनाएं।"}
 
-# --- Forecast summary line appended to every advisory ---
-outlook:
-  en: "Next 7 days: about {rain_7d} mm of rain expected; dry-spell chance {p_dry}%, heavy-rain chance {p_heavy}%. Forecast confidence: {confidence}."
-  te: "రాబోయే 7 రోజులు: సుమారు {rain_7d} మి.మీ. వర్షం; పొడి వాతావరణం అవకాశం {p_dry}%, భారీ వర్షం అవకాశం {p_heavy}%. సూచన నమ్మకం: {confidence}."
-  hi: "अगले 7 दिन: लगभग {rain_7d} मिमी बारिश; सूखे की संभावना {p_dry}%, भारी बारिश की संभावना {p_heavy}%। पूर्वानुमान पर भरोसा: {confidence}।"
+  wait_rabi:
+    level: info
+    source: [crida_karimnagar, crida_mahabubnagar]
+    title: {en: "Keep this field for the rabi season", te: "ఈ పొలాన్ని యాసంగి కోసం ఉంచండి", hi: "यह खेत रबी के लिए रखें"}
+    text:
+      en: "It is too late for rainfed monsoon crops. Save the moisture in the soil for the next crop."
+      te: "వర్షాధార వానాకాలం పంటలకు ఆలస్యమైంది. నేలలోని తేమను తర్వాతి పంట కోసం కాపాడండి."
+      hi: "वर्षा आधारित खरीफ फसलों के लिए देर हो चुकी है। मिट्टी की नमी अगली फसल के लिए बचाएं।"
+    do:
+      - {en: "On black soil, plan Bengal gram, jowar, safflower or sunflower from October.", te: "నల్లరేగడి నేలల్లో అక్టోబర్ నుండి శనగ, జొన్న, కుసుమ లేదా పొద్దుతిరుగుడు వేయవచ్చు.", hi: "काली मिट्टी में अक्टूबर से चना, ज्वार, कुसुम या सूरजमुखी बो सकते हैं।"}
+      - {en: "Keep the field free of weeds.", te: "పొలంలో కలుపు లేకుండా చూసుకోండి.", hi: "खेत को खरपतवार से साफ रखें।"}
 
-# --- SMS (kept short; Telugu/Hindi SMS are Unicode = 70 chars per segment) ---
-sms:
-  en: "Varsha {panchayat}: {crop} - {action_word}. 7d: rain {rain_7d}mm, dry {p_dry}%, heavy {p_heavy}%. Reply 1=rained today, 2=no rain"
-  te: "వర్ష {panchayat}: {crop} - {action_word}. 7 రోజులు: వర్షం {rain_7d}మి.మీ, పొడి {p_dry}%, భారీ {p_heavy}%. ఈరోజు వర్షం పడితే 1, లేకపోతే 2 పంపండి"
-  hi: "वर्षा {panchayat}: {crop} - {action_word}। 7 दिन: बारिश {rain_7d}मिमी, सूखा {p_dry}%, भारी {p_heavy}%। आज बारिश हुई तो 1, नहीं तो 2 भेजें"
+  paddy_go:
+    level: go
+    check: calm
+    source: [pjtsau, crida_khammam]
+    title: {en: "Nursery and transplanting can go ahead", te: "నారుమడి, నాట్లు వేసుకోవచ్చు", hi: "नर्सरी और रोपाई कर सकते हैं"}
+    text:
+      en: "A dry spell next week is not likely ({p_dry1}%)."
+      te: "వచ్చే వారం పొడి వాతావరణం వచ్చే అవకాశం తక్కువ ({p_dry1}%)."
+      hi: "अगले हफ्ते सूखे दौर की संभावना कम है ({p_dry1}%)।"
+    do:
+      - {en: "Start only if you have a borewell, canal or tank to fall back on.", te: "బోరు, కాలువ లేదా చెరువు నీటి వసతి ఉంటేనే మొదలుపెట్టండి.", hi: "बोरवेल, नहर या तालाब का पानी हो तभी शुरू करें।"}
+      - {en: "If water is short, choose short-duration rice or sow sprouted seed directly in wet soil.", te: "నీరు తక్కువగా ఉంటే తక్కువ కాలపు వరి రకాలు ఎంచుకోండి, లేదా తడి నేలలో మొలకెత్తిన విత్తనాలు వెదజల్లండి.", hi: "पानी कम हो तो कम अवधि का धान चुनें, या गीली मिट्टी में अंकुरित बीज सीधे बोएं।"}
 
-# --- Confidence display rules (Brier Skill Score vs climatology) ---
-confidence:
-  high:
-    min_bss: 0.20
-    display_color: "#2ecc71"
-    label_en: "High confidence"
-  moderate:
-    min_bss: 0.05
-    display_color: "#f39c12"
-    label_en: "Moderate confidence"
-  low:
-    min_bss: -999
-    display_color: "#e74c3c"
-    label_en: "Low confidence — treat as general guidance only"
+  paddy_wait:
+    level: wait
+    check: dry1
+    source: [pjtsau, crida_khammam]
+    title: {en: "Delay the paddy nursery", te: "వరి నారుమడి ఇప్పుడే వేయవద్దు", hi: "धान की नर्सरी अभी टालें"}
+    text:
+      en: "A dry spell is likely: {p_dry1}% next week and {p_dry2}% the week after."
+      te: "పొడి వాతావరణం వచ్చే అవకాశం ఉంది: వచ్చే వారం {p_dry1}%, ఆ తర్వాతి వారం {p_dry2}%."
+      hi: "सूखे दौर की संभावना है: अगले हफ्ते {p_dry1}% और उसके बाद के हफ्ते {p_dry2}%।"
+    do:
+      - {en: "Start the nursery only with assured water.", te: "నికరమైన నీటి వసతి ఉంటేనే నారుమడి వేయండి.", hi: "पक्का पानी हो तभी नर्सरी डालें।"}
+      - {en: "Otherwise wait, or plan maize or red gram, which need less water.", te: "లేకపోతే ఆగండి, లేదా తక్కువ నీరు కావలసిన మొక్కజొన్న, కంది వేయండి.", hi: "नहीं तो रुकें, या कम पानी वाली मक्का, अरहर लगाएं।"}
+
+  # --- Standing crop --------------------------------------------------------------------
+  seedling_dry:
+    level: act
+    check: dry1
+    source: [crida_nalgonda, crida_mahabubnagar]
+    title: {en: "Protect the seedlings", te: "మొలకలను కాపాడండి", hi: "पौधों को बचाएं"}
+    text:
+      en: "The chance of a dry spell is {p_dry1}% next week and {p_dry2}% the week after. Young {crop} plants dry out fast."
+      te: "పొడి వాతావరణం వచ్చే అవకాశం వచ్చే వారం {p_dry1}%, ఆ తర్వాతి వారం {p_dry2}%. లేత {crop} మొక్కలు త్వరగా వాడిపోతాయి."
+      hi: "सूखे दौर की संभावना अगले हफ्ते {p_dry1}% और उसके बाद के हफ्ते {p_dry2}% है। {crop} के छोटे पौधे जल्दी सूखते हैं।"
+    do:
+      - {en: "Give a light irrigation if you have water.", te: "నీరు ఉంటే తేలికపాటి తడి ఇవ్వండి.", hi: "पानी हो तो हल्की सिंचाई करें।"}
+      - {en: "Hoe between the rows to keep moisture in the soil.", te: "నేల తేమ నిలిచేలా వరుసల మధ్య గుంటక తోలండి.", hi: "नमी बचाने के लिए कतारों के बीच गुड़ाई करें।"}
+      - {en: "Fill the gaps as soon as it rains.", te: "వర్షం పడగానే ఖాళీల్లో విత్తనాలు నాటండి.", hi: "बारिश होते ही खाली जगह भरें।"}
+
+  crop_irrigate:
+    level: act
+    check: dry1
+    source: [crida_karimnagar, crida_mahabubnagar]
+    title: {en: "Give a life-saving irrigation", te: "రక్షక తడి ఇవ్వండి", hi: "जीवन-रक्षक सिंचाई करें"}
+    text:
+      en: "The soil holds only {soil_water}% of the water it can store. The chance of a dry spell is {p_dry1}% next week and {p_dry2}% the week after."
+      te: "నేల ఆరిపోతోంది, తేమ {soil_water}% మాత్రమే ఉంది. పొడి వాతావరణం వచ్చే అవకాశం వచ్చే వారం {p_dry1}%, ఆ తర్వాతి వారం {p_dry2}%."
+      hi: "मिट्टी सूख रही है, नमी केवल {soil_water}% है। सूखे दौर की संभावना अगले हफ्ते {p_dry1}% और उसके बाद के हफ्ते {p_dry2}% है।"
+    do:
+      - {en: "If water is short, irrigate every second row.", te: "నీరు తక్కువగా ఉంటే వరుస విడిచి వరుసకు తడి ఇవ్వండి.", hi: "पानी कम हो तो एक कतार छोड़कर सिंचाई करें।"}
+      - {en: "Spray 2% urea or 1% potassium nitrate (KNO3) on the leaves.", te: "2% యూరియా లేదా 1% పొటాషియం నైట్రేట్ (KNO3) ద్రావణం ఆకులపై పిచికారీ చేయండి.", hi: "पत्तियों पर 2% यूरिया या 1% पोटेशियम नाइट्रेट (KNO3) का छिड़काव करें।"}
+      - {en: "Do not put fertiliser on dry soil. Wait for rain.", te: "పొడి నేలలో ఎరువులు వేయవద్దు. వర్షం కోసం ఆగండి.", hi: "सूखी मिट्टी में खाद न डालें। बारिश का इंतज़ार करें।"}
+
+  crop_conserve:
+    level: wait
+    check: dry1
+    source: [crida_mahabubnagar, crida_nalgonda]
+    title: {en: "Save the soil moisture", te: "నేల తేమను కాపాడండి", hi: "मिट्टी की नमी बचाएं"}
+    text:
+      en: "The soil still holds water. The chance of a dry spell is {p_dry1}% next week and {p_dry2}% the week after."
+      te: "నేలలో ఇంకా తేమ ఉంది. పొడి వాతావరణం వచ్చే అవకాశం వచ్చే వారం {p_dry1}%, ఆ తర్వాతి వారం {p_dry2}%."
+      hi: "मिट्टी में अभी नमी है। सूखे दौर की संभावना अगले हफ्ते {p_dry1}% और उसके बाद के हफ्ते {p_dry2}% है।"
+    do:
+      - {en: "Weed and hoe between the rows now.", te: "ఇప్పుడే కలుపు తీసి, వరుసల మధ్య గుంటక తోలండి.", hi: "अभी निराई करें और कतारों के बीच गुड़ाई करें।"}
+      - {en: "Mulch with crop residue and open deep furrows.", te: "పంట వ్యర్థాలతో నేలను కప్పండి, లోతైన చాళ్లు తీయండి.", hi: "फसल अवशेष से मिट्टी ढकें और गहरी नालियां बनाएं।"}
+      - {en: "Fill the farm pond while water is available.", te: "నీరు ఉన్నప్పుడే నీటి కుంట నింపుకోండి.", hi: "पानी रहते खेत तालाब भर लें।"}
+
+  paddy_dry:
+    level: wait
+    check: dry1
+    source: [crida_khammam, crida_nalgonda]
+    title: {en: "Save water in the paddy field", te: "వరి పొలంలో నీటిని పొదుపు చేయండి", hi: "धान के खेत में पानी बचाएं"}
+    text:
+      en: "The chance of a dry spell is {p_dry1}% next week and {p_dry2}% the week after."
+      te: "పొడి వాతావరణం వచ్చే అవకాశం వచ్చే వారం {p_dry1}%, ఆ తర్వాతి వారం {p_dry2}%."
+      hi: "सूखे दौर की संभावना अगले हफ्ते {p_dry1}% और उसके बाद के हफ्ते {p_dry2}% है।"
+    do:
+      - {en: "Close leaks in the bunds and irrigate again only when the standing water has gone.", te: "గట్లలో లీకులు మూయండి, నిలిచిన నీరు ఇంకిన తర్వాతే మళ్లీ తడి ఇవ్వండి.", hi: "मेड़ के रिसाव बंद करें और खड़ा पानी सूखने के बाद ही फिर सिंचाई करें।"}
+      - {en: "Do not let the field dry at flowering.", te: "పూత దశలో పొలం ఆరనివ్వవద్దు.", hi: "फूल आने के समय खेत को सूखने न दें।"}
+
+  heavy_rain:
+    level: act
+    check: heavy1
+    source: [crida_nalgonda, crida_mahabubnagar, crida_karimnagar]
+    title: {en: "Heavy rain risk", te: "భారీ వర్షం ప్రమాదం", hi: "भारी बारिश का खतरा"}
+    text:
+      en: "The chance of a day with more than 64 mm of rain next week is {p_heavy1}%. The usual chance is {u_heavy1}%."
+      te: "వచ్చే వారం ఒకే రోజు 64 మి.మీ. కంటే ఎక్కువ వర్షం పడే అవకాశం {p_heavy1}%. సాధారణంగా ఇది {u_heavy1}%."
+      hi: "अगले हफ्ते किसी एक दिन 64 मिमी से ज्यादा बारिश की संभावना {p_heavy1}% है। आमतौर पर यह {u_heavy1}% होती है।"
+    do:
+      - {en: "Open drains so that water leaves the field quickly.", te: "నీరు త్వరగా బయటకు పోయేలా కాలువలు తీయండి.", hi: "नालियां खोलें ताकि खेत से पानी जल्दी निकल जाए।"}
+      - {en: "Do not spray or put fertiliser just before the rain.", te: "వర్షానికి ముందు మందులు పిచికారీ చేయవద్దు, ఎరువులు వేయవద్దు.", hi: "बारिश से ठीक पहले छिड़काव न करें, खाद न डालें।"}
+      - {en: "After the water drains, top-dress with urea and potash.", te: "నీరు పోయాక యూరియా, పొటాష్ పైపాటుగా వేయండి.", hi: "पानी निकलने के बाद यूरिया और पोटाश की टॉप ड्रेसिंग करें।"}
+
+  harvest_rain:
+    level: act
+    check: heavy1
+    source: [crida_nalgonda, crida_karimnagar]
+    title: {en: "Harvest before the rain", te: "వర్షానికి ముందే పంట కోయండి", hi: "बारिश से पहले कटाई करें"}
+    text:
+      en: "The chance of heavy rain next week is {p_heavy1}%. The usual chance is {u_heavy1}%."
+      te: "వచ్చే వారం భారీ వర్షం పడే అవకాశం {p_heavy1}%. సాధారణంగా ఇది {u_heavy1}%."
+      hi: "अगले हफ्ते भारी बारिश की संभावना {p_heavy1}% है। आमतौर पर यह {u_heavy1}% होती है।"
+    do:
+      - {en: "Harvest ripe produce on the next dry day.", te: "పండిన పంటను వాన లేని రోజు వెంటనే కోయండి.", hi: "पकी फसल सूखे दिन तुरंत काट लें।"}
+      - {en: "Keep it under a roof or tarpaulin.", te: "పంటను పైకప్పు కింద లేదా టార్పాలిన్ కింద ఉంచండి.", hi: "उपज को छत या तिरपाल के नीचे रखें।"}
+      - {en: "Drain standing water from the field.", te: "పొలంలో నిలిచిన నీటిని తీసేయండి.", hi: "खेत से खड़ा पानी निकालें।"}
+
+  harvest_dry:
+    level: go
+    check: dry1
+    source: [crida_nalgonda]
+    title: {en: "Good weather for harvest", te: "పంట కోతకు మంచి వాతావరణం", hi: "कटाई के लिए अच्छा मौसम"}
+    text:
+      en: "Next week looks mostly dry (chance of a dry spell {p_dry1}%)."
+      te: "వచ్చే వారం ఎక్కువగా పొడిగా ఉండవచ్చు (అవకాశం {p_dry1}%)."
+      hi: "अगला हफ्ता ज्यादातर सूखा रह सकता है (संभावना {p_dry1}%)।"
+    do:
+      - {en: "Harvest, pick and dry the produce now.", te: "ఇప్పుడు పంట కోసి, ఆరబెట్టండి.", hi: "अभी कटाई, चुनाई और सुखाई करें।"}
+      - {en: "Dry it well before storing or selling.", te: "నిల్వ చేసే ముందు లేదా అమ్మే ముందు బాగా ఆరనివ్వండి.", hi: "भंडारण या बिक्री से पहले अच्छी तरह सुखाएं।"}
+
+  crop_ok:
+    level: go
+    check: calm
+    source: [crida_nalgonda]
+    title: {en: "Carry on with normal work", te: "సాధారణ పనులు కొనసాగించండి", hi: "सामान्य काम जारी रखें"}
+    text:
+      en: "No unusual risk next week: dry spell {p_dry1}%, heavy rain {p_heavy1}%."
+      te: "వచ్చే వారం ప్రత్యేక ప్రమాదం లేదు: పొడి వాతావరణం {p_dry1}%, భారీ వర్షం {p_heavy1}%."
+      hi: "अगले हफ्ते कोई खास खतरा नहीं: सूखा दौर {p_dry1}%, भारी बारिश {p_heavy1}%।"
+    do:
+      - {en: "Weed and top-dress when the soil is moist.", te: "నేల తేమగా ఉన్నప్పుడు కలుపు తీసి, పైపాటు ఎరువులు వేయండి.", hi: "मिट्टी नम हो तब निराई और टॉप ड्रेसिंग करें।"}
+
+  dry_later:
+    level: wait
+    check: dry2
+    source: [crida_mahabubnagar]
+    title: {en: "A dry spell may come in the second week", te: "రెండో వారంలో పొడి వాతావరణం రావచ్చు", hi: "दूसरे हफ्ते में सूखा दौर आ सकता है"}
+    text:
+      en: "The chance is {p_dry2}%. The usual chance is {u_dry2}%."
+      te: "దీనికి అవకాశం {p_dry2}%. సాధారణంగా ఇది {u_dry2}%."
+      hi: "इसकी संभावना {p_dry2}% है। आमतौर पर यह {u_dry2}% होती है।"
+    do:
+      - {en: "Finish weeding and hoeing this week to save moisture.", te: "తేమ నిలిచేలా ఈ వారమే కలుపు తీసి, గుంటక తోలండి.", hi: "नमी बचाने के लिए इसी हफ्ते निराई-गुड़ाई पूरी करें।"}
+
+  harvested:
+    level: info
+    source: [crida_nalgonda]
+    title: {en: "This crop is past its harvest time", te: "ఈ పంట కోత సమయం దాటింది", hi: "इस फसल की कटाई का समय निकल चुका है"}
+    text:
+      en: "{crop} sown on that date is normally harvested by now. Check the sowing date you entered."
+      te: "ఆ తేదీన విత్తిన {crop} సాధారణంగా ఇప్పటికే కోసి ఉండాలి. మీరు ఇచ్చిన విత్తిన తేదీ సరిచూడండి."
+      hi: "उस तारीख को बोई {crop} की कटाई आमतौर पर हो चुकी होती है। बुवाई की तारीख जांच लें।"
+    do: []

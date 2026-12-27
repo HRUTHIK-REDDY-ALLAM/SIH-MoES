@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.npz binary
+*.png binary
+*.ico binary
+# LightGBM reads these byte by byte
+*.lgb.txt -text

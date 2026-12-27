@@ -1,0 +1,2838 @@
+{
+ "method": "Out-of-sample: every season was forecast by a model trained on other seasons only.",
+ "seasons": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "months": "June to September",
+ "forecasts": 209,
+ "mandals": 588,
+ "events": {
+  "dry": {
+   "1": {
+    "base_rate": 0.2638,
+    "brier": 0.1552,
+    "brier_climatology": 0.1873,
+    "bss": 0.171,
+    "bss_low": 0.117,
+    "bss_high": 0.224,
+    "bss_vs_recent_seasons": 0.173,
+    "auc": 0.788,
+    "auc_climatology": 0.648,
+    "reliability": [
+     {
+      "forecast": 0.051,
+      "observed": 0.06,
+      "count": 40977
+     },
+     {
+      "forecast": 0.146,
+      "observed": 0.206,
+      "count": 28199
+     },
+     {
+      "forecast": 0.245,
+      "observed": 0.309,
+      "count": 16412
+     },
+     {
+      "forecast": 0.348,
+      "observed": 0.357,
+      "count": 11593
+     },
+     {
+      "forecast": 0.447,
+      "observed": 0.459,
+      "count": 8089
+     },
+     {
+      "forecast": 0.548,
+      "observed": 0.518,
+      "count": 5823
+     },
+     {
+      "forecast": 0.649,
+      "observed": 0.629,
+      "count": 5036
+     },
+     {
+      "forecast": 0.749,
+      "observed": 0.681,
+      "count": 3556
+     },
+     {
+      "forecast": 0.857,
+      "observed": 0.795,
+      "count": 2807
+     },
+     {
+      "forecast": 0.91,
+      "observed": 0.972,
+      "count": 400
+     }
+    ],
+    "alone": {
+     "ml": 0.038,
+     "gefs": 0.117,
+     "ecmwf": -0.013
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.241,
+     "2022": 0.187,
+     "2023": 0.16,
+     "2024": 0.265,
+     "2025": 0.116,
+     "2026": 0.076
+    }
+   },
+   "2": {
+    "base_rate": 0.2703,
+    "brier": 0.1713,
+    "brier_climatology": 0.1883,
+    "bss": 0.09,
+    "bss_low": 0.038,
+    "bss_high": 0.148,
+    "bss_vs_recent_seasons": 0.099,
+    "auc": 0.728,
+    "auc_climatology": 0.656,
+    "reliability": [
+     {
+      "forecast": 0.065,
+      "observed": 0.077,
+      "count": 23879
+     },
+     {
+      "forecast": 0.15,
+      "observed": 0.175,
+      "count": 32180
+     },
+     {
+      "forecast": 0.247,
+      "observed": 0.279,
+      "count": 28718
+     },
+     {
+      "forecast": 0.344,
+      "observed": 0.386,
+      "count": 18638
+     },
+     {
+      "forecast": 0.446,
+      "observed": 0.464,
+      "count": 9701
+     },
+     {
+      "forecast": 0.545,
+      "observed": 0.512,
+      "count": 5365
+     },
+     {
+      "forecast": 0.644,
+      "observed": 0.672,
+      "count": 2786
+     },
+     {
+      "forecast": 0.738,
+      "observed": 0.868,
+      "count": 1321
+     },
+     {
+      "forecast": 0.845,
+      "observed": 0.976,
+      "count": 297
+     }
+    ],
+    "alone": {
+     "ml": 0.038,
+     "gefs": 0.038,
+     "ecmwf": -0.057
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.077,
+     "2022": 0.215,
+     "2023": 0.058,
+     "2024": 0.102,
+     "2025": 0.099,
+     "2026": 0.011
+    }
+   },
+   "3": {
+    "base_rate": 0.2858,
+    "brier": 0.1735,
+    "brier_climatology": 0.1897,
+    "bss": 0.085,
+    "bss_low": 0.029,
+    "bss_high": 0.139,
+    "bss_vs_recent_seasons": 0.096,
+    "auc": 0.723,
+    "auc_climatology": 0.675,
+    "reliability": [
+     {
+      "forecast": 0.072,
+      "observed": 0.114,
+      "count": 16672
+     },
+     {
+      "forecast": 0.15,
+      "observed": 0.161,
+      "count": 32508
+     },
+     {
+      "forecast": 0.249,
+      "observed": 0.247,
+      "count": 28507
+     },
+     {
+      "forecast": 0.346,
+      "observed": 0.336,
+      "count": 20320
+     },
+     {
+      "forecast": 0.444,
+      "observed": 0.405,
+      "count": 12373
+     },
+     {
+      "forecast": 0.546,
+      "observed": 0.609,
+      "count": 6873
+     },
+     {
+      "forecast": 0.645,
+      "observed": 0.808,
+      "count": 3290
+     },
+     {
+      "forecast": 0.739,
+      "observed": 0.958,
+      "count": 1911
+     },
+     {
+      "forecast": 0.828,
+      "observed": 1.0,
+      "count": 433
+     }
+    ],
+    "alone": {
+     "ml": 0.047,
+     "gefs": 0.035,
+     "ecmwf": -0.038
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.066,
+     "2022": 0.209,
+     "2023": 0.044,
+     "2024": 0.12,
+     "2025": 0.076,
+     "2026": 0.007
+    }
+   },
+   "4": {
+    "base_rate": 0.312,
+    "brier": 0.1754,
+    "brier_climatology": 0.1864,
+    "bss": 0.059,
+    "bss_low": -0.0,
+    "bss_high": 0.112,
+    "bss_vs_recent_seasons": 0.075,
+    "auc": 0.74,
+    "auc_climatology": 0.712,
+    "reliability": [
+     {
+      "forecast": 0.077,
+      "observed": 0.068,
+      "count": 8972
+     },
+     {
+      "forecast": 0.151,
+      "observed": 0.172,
+      "count": 32965
+     },
+     {
+      "forecast": 0.247,
+      "observed": 0.249,
+      "count": 27028
+     },
+     {
+      "forecast": 0.347,
+      "observed": 0.271,
+      "count": 18414
+     },
+     {
+      "forecast": 0.447,
+      "observed": 0.368,
+      "count": 12827
+     },
+     {
+      "forecast": 0.548,
+      "observed": 0.559,
+      "count": 10562
+     },
+     {
+      "forecast": 0.644,
+      "observed": 0.713,
+      "count": 6474
+     },
+     {
+      "forecast": 0.747,
+      "observed": 0.871,
+      "count": 3808
+     },
+     {
+      "forecast": 0.836,
+      "observed": 0.971,
+      "count": 1412
+     },
+     {
+      "forecast": 0.924,
+      "observed": 0.998,
+      "count": 430
+     }
+    ],
+    "alone": {
+     "ml": 0.029,
+     "gefs": 0.004,
+     "ecmwf": -0.044
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.067,
+     "2022": 0.184,
+     "2023": 0.019,
+     "2024": 0.084,
+     "2025": 0.036,
+     "2026": -0.032
+    }
+   }
+  },
+  "long_dry": {
+   "1": {
+    "base_rate": 0.1082,
+    "brier": 0.0848,
+    "brier_climatology": 0.0942,
+    "bss": 0.1,
+    "bss_low": 0.053,
+    "bss_high": 0.149,
+    "bss_vs_recent_seasons": 0.108,
+    "auc": 0.781,
+    "auc_climatology": 0.709,
+    "reliability": [
+     {
+      "forecast": 0.043,
+      "observed": 0.047,
+      "count": 79795
+     },
+     {
+      "forecast": 0.141,
+      "observed": 0.162,
+      "count": 28880
+     },
+     {
+      "forecast": 0.24,
+      "observed": 0.268,
+      "count": 8577
+     },
+     {
+      "forecast": 0.346,
+      "observed": 0.376,
+      "count": 3331
+     },
+     {
+      "forecast": 0.441,
+      "observed": 0.539,
+      "count": 1538
+     },
+     {
+      "forecast": 0.539,
+      "observed": 0.614,
+      "count": 567
+     }
+    ],
+    "alone": {
+     "ml": 0.049,
+     "gefs": -0.098,
+     "ecmwf": -0.263
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.107,
+     "2022": 0.252,
+     "2023": 0.04,
+     "2024": 0.166,
+     "2025": 0.059,
+     "2026": 0.06
+    }
+   },
+   "2": {
+    "base_rate": 0.1257,
+    "brier": 0.09,
+    "brier_climatology": 0.1,
+    "bss": 0.101,
+    "bss_low": 0.049,
+    "bss_high": 0.161,
+    "bss_vs_recent_seasons": 0.129,
+    "auc": 0.798,
+    "auc_climatology": 0.747,
+    "reliability": [
+     {
+      "forecast": 0.048,
+      "observed": 0.044,
+      "count": 66548
+     },
+     {
+      "forecast": 0.143,
+      "observed": 0.125,
+      "count": 36151
+     },
+     {
+      "forecast": 0.243,
+      "observed": 0.273,
+      "count": 13565
+     },
+     {
+      "forecast": 0.34,
+      "observed": 0.452,
+      "count": 3626
+     },
+     {
+      "forecast": 0.449,
+      "observed": 0.837,
+      "count": 1869
+     },
+     {
+      "forecast": 0.541,
+      "observed": 0.969,
+      "count": 916
+     },
+     {
+      "forecast": 0.629,
+      "observed": 1.0,
+      "count": 204
+     }
+    ],
+    "alone": {
+     "ml": 0.07,
+     "gefs": -0.054,
+     "ecmwf": -0.188
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.047,
+     "2022": 0.372,
+     "2023": 0.014,
+     "2024": 0.187,
+     "2025": 0.077,
+     "2026": 0.039
+    }
+   },
+   "3": {
+    "base_rate": 0.1462,
+    "brier": 0.0937,
+    "brier_climatology": 0.1063,
+    "bss": 0.119,
+    "bss_low": 0.04,
+    "bss_high": 0.201,
+    "bss_vs_recent_seasons": 0.155,
+    "auc": 0.822,
+    "auc_climatology": 0.781,
+    "reliability": [
+     {
+      "forecast": 0.05,
+      "observed": 0.043,
+      "count": 59168
+     },
+     {
+      "forecast": 0.142,
+      "observed": 0.099,
+      "count": 31469
+     },
+     {
+      "forecast": 0.246,
+      "observed": 0.18,
+      "count": 16272
+     },
+     {
+      "forecast": 0.342,
+      "observed": 0.412,
+      "count": 8061
+     },
+     {
+      "forecast": 0.446,
+      "observed": 0.67,
+      "count": 4009
+     },
+     {
+      "forecast": 0.551,
+      "observed": 0.805,
+      "count": 2157
+     },
+     {
+      "forecast": 0.64,
+      "observed": 0.898,
+      "count": 1400
+     },
+     {
+      "forecast": 0.737,
+      "observed": 0.997,
+      "count": 340
+     }
+    ],
+    "alone": {
+     "ml": 0.092,
+     "gefs": -0.05,
+     "ecmwf": -0.096
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.024,
+     "2022": 0.424,
+     "2023": 0.007,
+     "2024": 0.216,
+     "2025": 0.103,
+     "2026": 0.047
+    }
+   },
+   "4": {
+    "base_rate": 0.1839,
+    "brier": 0.1056,
+    "brier_climatology": 0.1148,
+    "bss": 0.081,
+    "bss_low": 0.01,
+    "bss_high": 0.149,
+    "bss_vs_recent_seasons": 0.129,
+    "auc": 0.842,
+    "auc_climatology": 0.814,
+    "reliability": [
+     {
+      "forecast": 0.055,
+      "observed": 0.046,
+      "count": 50700
+     },
+     {
+      "forecast": 0.142,
+      "observed": 0.091,
+      "count": 30578
+     },
+     {
+      "forecast": 0.247,
+      "observed": 0.153,
+      "count": 15016
+     },
+     {
+      "forecast": 0.348,
+      "observed": 0.343,
+      "count": 9615
+     },
+     {
+      "forecast": 0.448,
+      "observed": 0.625,
+      "count": 7830
+     },
+     {
+      "forecast": 0.544,
+      "observed": 0.737,
+      "count": 4745
+     },
+     {
+      "forecast": 0.645,
+      "observed": 0.73,
+      "count": 2781
+     },
+     {
+      "forecast": 0.742,
+      "observed": 0.857,
+      "count": 1267
+     },
+     {
+      "forecast": 0.822,
+      "observed": 0.997,
+      "count": 360
+     }
+    ],
+    "alone": {
+     "ml": 0.075,
+     "gefs": 0.021,
+     "ecmwf": -0.054
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": -0.011,
+     "2022": 0.303,
+     "2023": -0.025,
+     "2024": 0.161,
+     "2025": 0.138,
+     "2026": 0.009
+    }
+   }
+  },
+  "heavy": {
+   "1": {
+    "base_rate": 0.1045,
+    "brier": 0.0859,
+    "brier_climatology": 0.0917,
+    "bss": 0.064,
+    "bss_low": 0.014,
+    "bss_high": 0.1,
+    "bss_vs_recent_seasons": 0.061,
+    "auc": 0.76,
+    "auc_climatology": 0.652,
+    "reliability": [
+     {
+      "forecast": 0.041,
+      "observed": 0.051,
+      "count": 82235
+     },
+     {
+      "forecast": 0.141,
+      "observed": 0.151,
+      "count": 24107
+     },
+     {
+      "forecast": 0.244,
+      "observed": 0.267,
+      "count": 8934
+     },
+     {
+      "forecast": 0.344,
+      "observed": 0.349,
+      "count": 4412
+     },
+     {
+      "forecast": 0.444,
+      "observed": 0.381,
+      "count": 1966
+     },
+     {
+      "forecast": 0.544,
+      "observed": 0.315,
+      "count": 937
+     },
+     {
+      "forecast": 0.636,
+      "observed": 0.217,
+      "count": 267
+     }
+    ],
+    "alone": {
+     "ml": 0.002,
+     "gefs": 0.052,
+     "ecmwf": 0.02
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.111,
+     "2022": 0.085,
+     "2023": 0.075,
+     "2024": 0.077,
+     "2025": -0.056,
+     "2026": 0.093
+    }
+   },
+   "2": {
+    "base_rate": 0.1044,
+    "brier": 0.0879,
+    "brier_climatology": 0.0916,
+    "bss": 0.041,
+    "bss_low": 0.007,
+    "bss_high": 0.075,
+    "bss_vs_recent_seasons": 0.039,
+    "auc": 0.702,
+    "auc_climatology": 0.652,
+    "reliability": [
+     {
+      "forecast": 0.047,
+      "observed": 0.062,
+      "count": 77362
+     },
+     {
+      "forecast": 0.141,
+      "observed": 0.132,
+      "count": 30476
+     },
+     {
+      "forecast": 0.242,
+      "observed": 0.221,
+      "count": 11170
+     },
+     {
+      "forecast": 0.338,
+      "observed": 0.391,
+      "count": 3218
+     },
+     {
+      "forecast": 0.433,
+      "observed": 0.444,
+      "count": 620
+     }
+    ],
+    "alone": {
+     "ml": 0.013,
+     "gefs": 0.034,
+     "ecmwf": 0.023
+    },
+    "confidence": "low",
+    "by_season": {
+     "2021": 0.068,
+     "2022": 0.055,
+     "2023": -0.001,
+     "2024": 0.115,
+     "2025": 0.019,
+     "2026": -0.051
+    }
+   },
+   "3": {
+    "base_rate": 0.1032,
+    "brier": 0.0882,
+    "brier_climatology": 0.0905,
+    "bss": 0.026,
+    "bss_low": -0.008,
+    "bss_high": 0.059,
+    "bss_vs_recent_seasons": 0.022,
+    "auc": 0.69,
+    "auc_climatology": 0.659,
+    "reliability": [
+     {
+      "forecast": 0.048,
+      "observed": 0.065,
+      "count": 76007
+     },
+     {
+      "forecast": 0.143,
+      "observed": 0.13,
+      "count": 32357
+     },
+     {
+      "forecast": 0.239,
+      "observed": 0.215,
+      "count": 12130
+     },
+     {
+      "forecast": 0.329,
+      "observed": 0.395,
+      "count": 2295
+     }
+    ],
+    "alone": {
+     "ml": 0.004,
+     "gefs": 0.019,
+     "ecmwf": 0.028
+    },
+    "confidence": "low",
+    "by_season": {
+     "2021": 0.036,
+     "2022": 0.034,
+     "2023": -0.017,
+     "2024": 0.094,
+     "2025": 0.01,
+     "2026": -0.02
+    }
+   },
+   "4": {
+    "base_rate": 0.0989,
+    "brier": 0.0855,
+    "brier_climatology": 0.087,
+    "bss": 0.017,
+    "bss_low": 0.001,
+    "bss_high": 0.034,
+    "bss_vs_recent_seasons": 0.013,
+    "auc": 0.694,
+    "auc_climatology": 0.668,
+    "reliability": [
+     {
+      "forecast": 0.05,
+      "observed": 0.062,
+      "count": 80585
+     },
+     {
+      "forecast": 0.141,
+      "observed": 0.152,
+      "count": 35183
+     },
+     {
+      "forecast": 0.229,
+      "observed": 0.253,
+      "count": 6893
+     },
+     {
+      "forecast": 0.322,
+      "observed": 0.243,
+      "count": 226
+     }
+    ],
+    "alone": {
+     "ml": 0.001,
+     "gefs": 0.0,
+     "ecmwf": -0.004
+    },
+    "confidence": "low",
+    "by_season": {
+     "2021": 0.054,
+     "2022": 0.018,
+     "2023": -0.003,
+     "2024": 0.022,
+     "2025": -0.006,
+     "2026": 0.009
+    }
+   }
+  },
+  "very_heavy": {
+   "1": {
+    "base_rate": 0.0219,
+    "brier": 0.021,
+    "brier_climatology": 0.0213,
+    "bss": 0.015,
+    "bss_low": -0.003,
+    "bss_high": 0.03,
+    "bss_vs_recent_seasons": 0.016,
+    "auc": 0.77,
+    "auc_climatology": 0.698,
+    "reliability": [
+     {
+      "forecast": 0.018,
+      "observed": 0.021,
+      "count": 120755
+     },
+     {
+      "forecast": 0.129,
+      "observed": 0.094,
+      "count": 2047
+     }
+    ],
+    "alone": {
+     "ml": -0.003,
+     "gefs": -0.032,
+     "ecmwf": -0.037
+    },
+    "confidence": "low",
+    "by_season": {
+     "2021": 0.039,
+     "2022": 0.033,
+     "2023": -0.001,
+     "2024": 0.014,
+     "2025": -0.012,
+     "2026": -0.026
+    }
+   },
+   "2": {
+    "base_rate": 0.022,
+    "brier": 0.021,
+    "brier_climatology": 0.0213,
+    "bss": 0.015,
+    "bss_low": 0.0,
+    "bss_high": 0.028,
+    "bss_vs_recent_seasons": 0.015,
+    "auc": 0.757,
+    "auc_climatology": 0.695,
+    "reliability": [
+     {
+      "forecast": 0.02,
+      "observed": 0.021,
+      "count": 121253
+     },
+     {
+      "forecast": 0.123,
+      "observed": 0.118,
+      "count": 1630
+     }
+    ],
+    "alone": {
+     "ml": 0.005,
+     "gefs": -0.001,
+     "ecmwf": -0.041
+    },
+    "confidence": "low",
+    "by_season": {
+     "2021": 0.023,
+     "2022": 0.032,
+     "2023": -0.006,
+     "2024": 0.03,
+     "2025": 0.014,
+     "2026": -0.069
+    }
+   },
+   "3": {
+    "base_rate": 0.0219,
+    "brier": 0.0212,
+    "brier_climatology": 0.0212,
+    "bss": 0.004,
+    "bss_low": -0.007,
+    "bss_high": 0.015,
+    "bss_vs_recent_seasons": 0.004,
+    "auc": 0.718,
+    "auc_climatology": 0.696,
+    "reliability": [
+     {
+      "forecast": 0.02,
+      "observed": 0.021,
+      "count": 122212
+     },
+     {
+      "forecast": 0.119,
+      "observed": 0.107,
+      "count": 676
+     }
+    ],
+    "alone": {
+     "ml": 0.0,
+     "gefs": -0.018,
+     "ecmwf": -0.022
+    },
+    "confidence": "low",
+    "by_season": {
+     "2021": 0.004,
+     "2022": 0.012,
+     "2023": -0.017,
+     "2024": 0.024,
+     "2025": 0.007,
+     "2026": -0.023
+    }
+   },
+   "4": {
+    "base_rate": 0.0214,
+    "brier": 0.0206,
+    "brier_climatology": 0.0208,
+    "bss": 0.011,
+    "bss_low": 0.002,
+    "bss_high": 0.019,
+    "bss_vs_recent_seasons": 0.01,
+    "auc": 0.737,
+    "auc_climatology": 0.69,
+    "reliability": [
+     {
+      "forecast": 0.018,
+      "observed": 0.021,
+      "count": 122486
+     },
+     {
+      "forecast": 0.116,
+      "observed": 0.23,
+      "count": 404
+     }
+    ],
+    "alone": {
+     "ml": 0.001,
+     "gefs": -0.017,
+     "ecmwf": -0.036
+    },
+    "confidence": "low",
+    "by_season": {
+     "2021": 0.029,
+     "2022": 0.014,
+     "2023": -0.01,
+     "2024": 0.015,
+     "2025": 0.006,
+     "2026": 0.015
+    }
+   }
+  },
+  "below": {
+   "1": {
+    "base_rate": 0.2643,
+    "brier": 0.1627,
+    "brier_climatology": 0.1992,
+    "bss": 0.184,
+    "bss_low": 0.102,
+    "bss_high": 0.264,
+    "bss_vs_recent_seasons": 0.212,
+    "auc": 0.76,
+    "auc_climatology": 0.5,
+    "reliability": [
+     {
+      "forecast": 0.052,
+      "observed": 0.086,
+      "count": 40076
+     },
+     {
+      "forecast": 0.147,
+      "observed": 0.204,
+      "count": 26812
+     },
+     {
+      "forecast": 0.244,
+      "observed": 0.256,
+      "count": 15943
+     },
+     {
+      "forecast": 0.348,
+      "observed": 0.328,
+      "count": 10268
+     },
+     {
+      "forecast": 0.448,
+      "observed": 0.396,
+      "count": 8169
+     },
+     {
+      "forecast": 0.549,
+      "observed": 0.467,
+      "count": 6597
+     },
+     {
+      "forecast": 0.649,
+      "observed": 0.578,
+      "count": 6240
+     },
+     {
+      "forecast": 0.753,
+      "observed": 0.671,
+      "count": 5162
+     },
+     {
+      "forecast": 0.833,
+      "observed": 0.744,
+      "count": 3625
+     }
+    ],
+    "alone": {
+     "ml": 0.01,
+     "gefs": 0.121,
+     "ecmwf": -0.013
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.36,
+     "2022": 0.171,
+     "2023": 0.128,
+     "2024": 0.22,
+     "2025": 0.178,
+     "2026": 0.077
+    }
+   },
+   "2": {
+    "base_rate": 0.2747,
+    "brier": 0.1773,
+    "brier_climatology": 0.2027,
+    "bss": 0.125,
+    "bss_low": 0.057,
+    "bss_high": 0.201,
+    "bss_vs_recent_seasons": 0.157,
+    "auc": 0.71,
+    "auc_climatology": 0.5,
+    "reliability": [
+     {
+      "forecast": 0.064,
+      "observed": 0.104,
+      "count": 26342
+     },
+     {
+      "forecast": 0.147,
+      "observed": 0.202,
+      "count": 35357
+     },
+     {
+      "forecast": 0.246,
+      "observed": 0.277,
+      "count": 22844
+     },
+     {
+      "forecast": 0.346,
+      "observed": 0.328,
+      "count": 15825
+     },
+     {
+      "forecast": 0.445,
+      "observed": 0.436,
+      "count": 8078
+     },
+     {
+      "forecast": 0.549,
+      "observed": 0.588,
+      "count": 6258
+     },
+     {
+      "forecast": 0.645,
+      "observed": 0.609,
+      "count": 5394
+     },
+     {
+      "forecast": 0.743,
+      "observed": 0.637,
+      "count": 1877
+     },
+     {
+      "forecast": 0.824,
+      "observed": 0.734,
+      "count": 917
+     }
+    ],
+    "alone": {
+     "ml": 0.045,
+     "gefs": 0.104,
+     "ecmwf": 0.024
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.207,
+     "2022": 0.136,
+     "2023": 0.095,
+     "2024": 0.069,
+     "2025": 0.157,
+     "2026": 0.102
+    }
+   },
+   "3": {
+    "base_rate": 0.2821,
+    "brier": 0.1867,
+    "brier_climatology": 0.2056,
+    "bss": 0.092,
+    "bss_low": 0.026,
+    "bss_high": 0.152,
+    "bss_vs_recent_seasons": 0.122,
+    "auc": 0.679,
+    "auc_climatology": 0.502,
+    "reliability": [
+     {
+      "forecast": 0.066,
+      "observed": 0.151,
+      "count": 15797
+     },
+     {
+      "forecast": 0.148,
+      "observed": 0.179,
+      "count": 38009
+     },
+     {
+      "forecast": 0.247,
+      "observed": 0.262,
+      "count": 31206
+     },
+     {
+      "forecast": 0.345,
+      "observed": 0.4,
+      "count": 19338
+     },
+     {
+      "forecast": 0.445,
+      "observed": 0.456,
+      "count": 9081
+     },
+     {
+      "forecast": 0.541,
+      "observed": 0.534,
+      "count": 5920
+     },
+     {
+      "forecast": 0.644,
+      "observed": 0.609,
+      "count": 2376
+     },
+     {
+      "forecast": 0.738,
+      "observed": 0.706,
+      "count": 1110
+     }
+    ],
+    "alone": {
+     "ml": 0.049,
+     "gefs": 0.085,
+     "ecmwf": 0.053
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.162,
+     "2022": 0.052,
+     "2023": 0.052,
+     "2024": 0.083,
+     "2025": 0.143,
+     "2026": 0.078
+    }
+   },
+   "4": {
+    "base_rate": 0.2896,
+    "brier": 0.196,
+    "brier_climatology": 0.2099,
+    "bss": 0.066,
+    "bss_low": 0.001,
+    "bss_high": 0.129,
+    "bss_vs_recent_seasons": 0.097,
+    "auc": 0.659,
+    "auc_climatology": 0.504,
+    "reliability": [
+     {
+      "forecast": 0.057,
+      "observed": 0.056,
+      "count": 9154
+     },
+     {
+      "forecast": 0.157,
+      "observed": 0.207,
+      "count": 32339
+     },
+     {
+      "forecast": 0.246,
+      "observed": 0.259,
+      "count": 40620
+     },
+     {
+      "forecast": 0.343,
+      "observed": 0.43,
+      "count": 22230
+     },
+     {
+      "forecast": 0.445,
+      "observed": 0.476,
+      "count": 7995
+     },
+     {
+      "forecast": 0.548,
+      "observed": 0.343,
+      "count": 4758
+     },
+     {
+      "forecast": 0.647,
+      "observed": 0.423,
+      "count": 3997
+     },
+     {
+      "forecast": 0.735,
+      "observed": 0.63,
+      "count": 1510
+     },
+     {
+      "forecast": 0.832,
+      "observed": 0.826,
+      "count": 287
+     }
+    ],
+    "alone": {
+     "ml": 0.033,
+     "gefs": 0.05,
+     "ecmwf": 0.062
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.116,
+     "2022": 0.066,
+     "2023": 0.034,
+     "2024": 0.081,
+     "2025": 0.05,
+     "2026": 0.063
+    }
+   }
+  },
+  "above": {
+   "1": {
+    "base_rate": 0.4036,
+    "brier": 0.1978,
+    "brier_climatology": 0.2456,
+    "bss": 0.195,
+    "bss_low": 0.127,
+    "bss_high": 0.259,
+    "bss_vs_recent_seasons": 0.198,
+    "auc": 0.752,
+    "auc_climatology": 0.5,
+    "reliability": [
+     {
+      "forecast": 0.088,
+      "observed": 0.209,
+      "count": 3552
+     },
+     {
+      "forecast": 0.147,
+      "observed": 0.125,
+      "count": 17678
+     },
+     {
+      "forecast": 0.25,
+      "observed": 0.194,
+      "count": 14555
+     },
+     {
+      "forecast": 0.352,
+      "observed": 0.269,
+      "count": 16252
+     },
+     {
+      "forecast": 0.45,
+      "observed": 0.394,
+      "count": 21824
+     },
+     {
+      "forecast": 0.548,
+      "observed": 0.52,
+      "count": 19717
+     },
+     {
+      "forecast": 0.649,
+      "observed": 0.652,
+      "count": 15845
+     },
+     {
+      "forecast": 0.74,
+      "observed": 0.736,
+      "count": 8818
+     },
+     {
+      "forecast": 0.826,
+      "observed": 0.813,
+      "count": 4645
+     }
+    ],
+    "alone": {
+     "ml": 0.016,
+     "gefs": 0.179,
+     "ecmwf": 0.031
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.277,
+     "2022": 0.228,
+     "2023": 0.199,
+     "2024": 0.116,
+     "2025": 0.201,
+     "2026": 0.123
+    }
+   },
+   "2": {
+    "base_rate": 0.4008,
+    "brier": 0.2193,
+    "brier_climatology": 0.2447,
+    "bss": 0.104,
+    "bss_low": 0.037,
+    "bss_high": 0.173,
+    "bss_vs_recent_seasons": 0.109,
+    "auc": 0.673,
+    "auc_climatology": 0.5,
+    "reliability": [
+     {
+      "forecast": 0.093,
+      "observed": 0.179,
+      "count": 207
+     },
+     {
+      "forecast": 0.158,
+      "observed": 0.097,
+      "count": 8527
+     },
+     {
+      "forecast": 0.254,
+      "observed": 0.192,
+      "count": 14682
+     },
+     {
+      "forecast": 0.354,
+      "observed": 0.368,
+      "count": 27100
+     },
+     {
+      "forecast": 0.447,
+      "observed": 0.42,
+      "count": 27436
+     },
+     {
+      "forecast": 0.549,
+      "observed": 0.442,
+      "count": 25493
+     },
+     {
+      "forecast": 0.642,
+      "observed": 0.63,
+      "count": 14423
+     },
+     {
+      "forecast": 0.739,
+      "observed": 0.73,
+      "count": 4240
+     },
+     {
+      "forecast": 0.836,
+      "observed": 0.772,
+      "count": 778
+     }
+    ],
+    "alone": {
+     "ml": 0.042,
+     "gefs": 0.087,
+     "ecmwf": 0.058
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.158,
+     "2022": 0.146,
+     "2023": 0.106,
+     "2024": 0.003,
+     "2025": 0.131,
+     "2026": 0.057
+    }
+   },
+   "3": {
+    "base_rate": 0.3997,
+    "brier": 0.227,
+    "brier_climatology": 0.2444,
+    "bss": 0.071,
+    "bss_low": 0.016,
+    "bss_high": 0.138,
+    "bss_vs_recent_seasons": 0.077,
+    "auc": 0.64,
+    "auc_climatology": 0.5,
+    "reliability": [
+     {
+      "forecast": 0.17,
+      "observed": 0.087,
+      "count": 5895
+     },
+     {
+      "forecast": 0.259,
+      "observed": 0.245,
+      "count": 22630
+     },
+     {
+      "forecast": 0.349,
+      "observed": 0.382,
+      "count": 30606
+     },
+     {
+      "forecast": 0.451,
+      "observed": 0.452,
+      "count": 26643
+     },
+     {
+      "forecast": 0.546,
+      "observed": 0.507,
+      "count": 22718
+     },
+     {
+      "forecast": 0.641,
+      "observed": 0.521,
+      "count": 11755
+     },
+     {
+      "forecast": 0.74,
+      "observed": 0.606,
+      "count": 2189
+     },
+     {
+      "forecast": 0.826,
+      "observed": 1.0,
+      "count": 372
+     }
+    ],
+    "alone": {
+     "ml": 0.04,
+     "gefs": 0.054,
+     "ecmwf": 0.042
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.128,
+     "2022": 0.089,
+     "2023": 0.064,
+     "2024": 0.017,
+     "2025": 0.063,
+     "2026": 0.054
+    }
+   },
+   "4": {
+    "base_rate": 0.3875,
+    "brier": 0.2261,
+    "brier_climatology": 0.2403,
+    "bss": 0.059,
+    "bss_low": 0.002,
+    "bss_high": 0.119,
+    "bss_vs_recent_seasons": 0.071,
+    "auc": 0.633,
+    "auc_climatology": 0.5,
+    "reliability": [
+     {
+      "forecast": 0.083,
+      "observed": 0.058,
+      "count": 778
+     },
+     {
+      "forecast": 0.167,
+      "observed": 0.18,
+      "count": 8092
+     },
+     {
+      "forecast": 0.255,
+      "observed": 0.248,
+      "count": 24150
+     },
+     {
+      "forecast": 0.353,
+      "observed": 0.383,
+      "count": 35633
+     },
+     {
+      "forecast": 0.443,
+      "observed": 0.467,
+      "count": 29203
+     },
+     {
+      "forecast": 0.548,
+      "observed": 0.499,
+      "count": 18077
+     },
+     {
+      "forecast": 0.634,
+      "observed": 0.539,
+      "count": 6529
+     },
+     {
+      "forecast": 0.726,
+      "observed": 0.697,
+      "count": 429
+     }
+    ],
+    "alone": {
+     "ml": 0.027,
+     "gefs": 0.045,
+     "ecmwf": 0.022
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.108,
+     "2022": 0.056,
+     "2023": 0.093,
+     "2024": 0.039,
+     "2025": -0.009,
+     "2026": 0.082
+    }
+   }
+  },
+  "onset": {
+   "1": {
+    "base_rate": 0.21,
+    "brier": 0.1283,
+    "brier_climatology": 0.1487,
+    "bss": 0.137,
+    "bss_low": 0.086,
+    "bss_high": 0.181,
+    "bss_vs_recent_seasons": 0.129,
+    "auc": 0.836,
+    "auc_climatology": 0.753,
+    "reliability": [
+     {
+      "forecast": 0.034,
+      "observed": 0.066,
+      "count": 28367
+     },
+     {
+      "forecast": 0.144,
+      "observed": 0.266,
+      "count": 5530
+     },
+     {
+      "forecast": 0.248,
+      "observed": 0.377,
+      "count": 3143
+     },
+     {
+      "forecast": 0.35,
+      "observed": 0.424,
+      "count": 2742
+     },
+     {
+      "forecast": 0.446,
+      "observed": 0.504,
+      "count": 2211
+     },
+     {
+      "forecast": 0.55,
+      "observed": 0.63,
+      "count": 1931
+     },
+     {
+      "forecast": 0.646,
+      "observed": 0.565,
+      "count": 1354
+     },
+     {
+      "forecast": 0.749,
+      "observed": 0.735,
+      "count": 771
+     },
+     {
+      "forecast": 0.845,
+      "observed": 0.686,
+      "count": 558
+     }
+    ],
+    "alone": {
+     "ml": 0.035,
+     "gefs": 0.126,
+     "ecmwf": 0.113
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.145,
+     "2022": 0.234,
+     "2023": 0.222,
+     "2024": 0.049,
+     "2025": 0.158,
+     "2026": 0.01
+    }
+   },
+   "2": {
+    "base_rate": 0.3705,
+    "brier": 0.1808,
+    "brier_climatology": 0.2002,
+    "bss": 0.097,
+    "bss_low": 0.038,
+    "bss_high": 0.155,
+    "bss_vs_recent_seasons": 0.092,
+    "auc": 0.792,
+    "auc_climatology": 0.747,
+    "reliability": [
+     {
+      "forecast": 0.054,
+      "observed": 0.122,
+      "count": 15226
+     },
+     {
+      "forecast": 0.142,
+      "observed": 0.242,
+      "count": 8557
+     },
+     {
+      "forecast": 0.246,
+      "observed": 0.403,
+      "count": 4643
+     },
+     {
+      "forecast": 0.349,
+      "observed": 0.39,
+      "count": 3047
+     },
+     {
+      "forecast": 0.452,
+      "observed": 0.537,
+      "count": 3016
+     },
+     {
+      "forecast": 0.55,
+      "observed": 0.6,
+      "count": 4168
+     },
+     {
+      "forecast": 0.648,
+      "observed": 0.692,
+      "count": 2764
+     },
+     {
+      "forecast": 0.75,
+      "observed": 0.758,
+      "count": 2707
+     },
+     {
+      "forecast": 0.849,
+      "observed": 0.844,
+      "count": 1767
+     },
+     {
+      "forecast": 0.934,
+      "observed": 0.923,
+      "count": 804
+     }
+    ],
+    "alone": {
+     "ml": 0.033,
+     "gefs": 0.076,
+     "ecmwf": 0.061
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.086,
+     "2022": 0.197,
+     "2023": 0.23,
+     "2024": -0.048,
+     "2025": 0.146,
+     "2026": -0.038
+    }
+   },
+   "3": {
+    "base_rate": 0.5138,
+    "brier": 0.1966,
+    "brier_climatology": 0.212,
+    "bss": 0.073,
+    "bss_low": 0.006,
+    "bss_high": 0.137,
+    "bss_vs_recent_seasons": 0.072,
+    "auc": 0.779,
+    "auc_climatology": 0.754,
+    "reliability": [
+     {
+      "forecast": 0.063,
+      "observed": 0.221,
+      "count": 5541
+     },
+     {
+      "forecast": 0.147,
+      "observed": 0.22,
+      "count": 5737
+     },
+     {
+      "forecast": 0.252,
+      "observed": 0.308,
+      "count": 6390
+     },
+     {
+      "forecast": 0.343,
+      "observed": 0.419,
+      "count": 5519
+     },
+     {
+      "forecast": 0.45,
+      "observed": 0.59,
+      "count": 3565
+     },
+     {
+      "forecast": 0.55,
+      "observed": 0.612,
+      "count": 3949
+     },
+     {
+      "forecast": 0.649,
+      "observed": 0.649,
+      "count": 4362
+     },
+     {
+      "forecast": 0.75,
+      "observed": 0.769,
+      "count": 4971
+     },
+     {
+      "forecast": 0.85,
+      "observed": 0.889,
+      "count": 4180
+     },
+     {
+      "forecast": 0.94,
+      "observed": 0.94,
+      "count": 2485
+     }
+    ],
+    "alone": {
+     "ml": 0.033,
+     "gefs": 0.031,
+     "ecmwf": 0.011
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.114,
+     "2022": 0.121,
+     "2023": 0.166,
+     "2024": -0.078,
+     "2025": 0.124,
+     "2026": -0.027
+    }
+   },
+   "4": {
+    "base_rate": 0.6357,
+    "brier": 0.1837,
+    "brier_climatology": 0.1933,
+    "bss": 0.05,
+    "bss_low": -0.016,
+    "bss_high": 0.112,
+    "bss_vs_recent_seasons": 0.053,
+    "auc": 0.784,
+    "auc_climatology": 0.771,
+    "reliability": [
+     {
+      "forecast": 0.073,
+      "observed": 0.302,
+      "count": 935
+     },
+     {
+      "forecast": 0.152,
+      "observed": 0.308,
+      "count": 3522
+     },
+     {
+      "forecast": 0.247,
+      "observed": 0.308,
+      "count": 3676
+     },
+     {
+      "forecast": 0.353,
+      "observed": 0.408,
+      "count": 3815
+     },
+     {
+      "forecast": 0.456,
+      "observed": 0.479,
+      "count": 6161
+     },
+     {
+      "forecast": 0.544,
+      "observed": 0.574,
+      "count": 5285
+     },
+     {
+      "forecast": 0.652,
+      "observed": 0.73,
+      "count": 4901
+     },
+     {
+      "forecast": 0.751,
+      "observed": 0.789,
+      "count": 6470
+     },
+     {
+      "forecast": 0.847,
+      "observed": 0.876,
+      "count": 6599
+     },
+     {
+      "forecast": 0.943,
+      "observed": 0.971,
+      "count": 5335
+     }
+    ],
+    "alone": {
+     "ml": 0.023,
+     "gefs": -0.004,
+     "ecmwf": -0.015
+    },
+    "confidence": "moderate",
+    "by_season": {
+     "2021": 0.096,
+     "2022": -0.001,
+     "2023": 0.102,
+     "2024": -0.068,
+     "2025": 0.127,
+     "2026": 0.005
+    }
+   }
+  }
+ },
+ "rain": {
+  "1": {
+   "skill_vs_climatology": 0.176,
+   "inside_p10_p90": 0.739,
+   "median_error_mm": 32.0,
+   "correlation": 0.587
+  },
+  "2": {
+   "skill_vs_climatology": 0.108,
+   "inside_p10_p90": 0.792,
+   "median_error_mm": 34.9,
+   "correlation": 0.498
+  },
+  "3": {
+   "skill_vs_climatology": 0.071,
+   "inside_p10_p90": 0.803,
+   "median_error_mm": 35.9,
+   "correlation": 0.442
+  },
+  "4": {
+   "skill_vs_climatology": 0.047,
+   "inside_p10_p90": 0.818,
+   "median_error_mm": 35.7,
+   "correlation": 0.413
+  }
+ },
+ "statistical_model": {
+  "dry": {
+   "bss_1992_on": 0.0194,
+   "importance": {
+    "ENSO": 0.299,
+    "IOD": 0.138,
+    "MJO": 0.135,
+    "Monsoon circulation": 0.081,
+    "Atmospheric moisture": 0.16,
+    "Recent local rain": 0.083,
+    "Season and place": 0.105
+   }
+  },
+  "heavy": {
+   "bss_1992_on": 0.0021,
+   "importance": {
+    "ENSO": 0.327,
+    "IOD": 0.182,
+    "MJO": 0.103,
+    "Monsoon circulation": 0.063,
+    "Atmospheric moisture": 0.114,
+    "Recent local rain": 0.113,
+    "Season and place": 0.097
+   }
+  },
+  "below": {
+   "bss_1992_on": 0.0131,
+   "importance": {
+    "ENSO": 0.255,
+    "IOD": 0.068,
+    "MJO": 0.109,
+    "Monsoon circulation": 0.092,
+    "Atmospheric moisture": 0.136,
+    "Recent local rain": 0.055,
+    "Season and place": 0.285
+   }
+  },
+  "above": {
+   "bss_1992_on": 0.0051,
+   "importance": {
+    "ENSO": 0.3,
+    "IOD": 0.126,
+    "MJO": 0.126,
+    "Monsoon circulation": 0.079,
+    "Atmospheric moisture": 0.208,
+    "Recent local rain": 0.078,
+    "Season and place": 0.082
+   }
+  },
+  "onset": {
+   "bss_1992_on": 0.0152,
+   "importance": {
+    "ENSO": 0.392,
+    "IOD": 0.069,
+    "MJO": 0.161,
+    "Monsoon circulation": 0.092,
+    "Atmospheric moisture": 0.245,
+    "Recent local rain": 0.03,
+    "Season and place": 0.011
+   }
+  }
+ },
+ "longest_dry_run": {
+  "skill_vs_climatology": 0.072,
+  "inside_p10_p90": 0.903,
+  "median_error_days": 3.0,
+  "correlation": 0.562
+ },
+ "by_mandal_bss": [
+  0.19699999690055847,
+  0.23600000143051147,
+  0.20600000023841858,
+  0.11100000143051147,
+  0.1599999964237213,
+  0.2199999988079071,
+  0.20499999821186066,
+  0.1599999964237213,
+  0.10199999809265137,
+  0.20399999618530273,
+  0.24300000071525574,
+  0.13899999856948853,
+  0.2669999897480011,
+  0.18799999356269836,
+  0.1589999943971634,
+  0.2370000034570694,
+  0.22699999809265137,
+  0.2930000126361847,
+  0.12800000607967377,
+  0.1459999978542328,
+  0.13099999725818634,
+  0.09300000220537186,
+  0.08799999952316284,
+  0.11999999731779099,
+  0.18000000715255737,
+  0.12399999797344208,
+  0.20800000429153442,
+  0.13899999856948853,
+  0.1340000033378601,
+  0.09799999743700027,
+  0.12700000405311584,
+  0.11999999731779099,
+  0.09099999815225601,
+  0.09399999678134918,
+  0.19300000369548798,
+  0.16099999845027924,
+  0.08399999886751175,
+  0.13099999725818634,
+  0.10000000149011612,
+  0.08100000023841858,
+  0.12800000607967377,
+  0.08900000154972076,
+  0.1679999977350235,
+  0.1589999943971634,
+  0.08299999684095383,
+  0.07800000160932541,
+  0.11299999803304672,
+  0.1340000033378601,
+  0.09000000357627869,
+  0.0949999988079071,
+  0.15700000524520874,
+  0.16599999368190765,
+  0.11299999803304672,
+  0.12399999797344208,
+  0.0989999994635582,
+  0.12200000137090683,
+  0.14900000393390656,
+  0.1289999932050705,
+  0.1509999930858612,
+  0.18299999833106995,
+  0.12300000339746475,
+  0.13699999451637268,
+  0.1469999998807907,
+  0.20200000703334808,
+  0.16699999570846558,
+  0.15000000596046448,
+  0.11400000005960464,
+  0.11299999803304672,
+  0.15399999916553497,
+  0.22499999403953552,
+  0.1379999965429306,
+  0.27000001072883606,
+  0.0949999988079071,
+  0.18000000715255737,
+  0.11699999868869781,
+  0.23399999737739563,
+  0.1850000023841858,
+  0.21699999272823334,
+  0.16200000047683716,
+  0.14000000059604645,
+  0.17100000381469727,
+  0.1289999932050705,
+  0.22699999809265137,
+  0.16899999976158142,
+  0.16500000655651093,
+  0.15700000524520874,
+  0.2800000011920929,
+  0.210999995470047,
+  0.11699999868869781,
+  0.2460000067949295,
+  0.14900000393390656,
+  0.17900000512599945,
+  0.13199999928474426,
+  0.1289999932050705,
+  0.2590000033378601,
+  0.1379999965429306,
+  0.1080000028014183,
+  0.12099999934434891,
+  0.19099999964237213,
+  0.07599999755620956,
+  0.17599999904632568,
+  0.1770000010728836,
+  0.15299999713897705,
+  0.20499999821186066,
+  0.1509999930858612,
+  0.1550000011920929,
+  0.20000000298023224,
+  0.30300000309944153,
+  0.24300000071525574,
+  0.17399999499320984,
+  0.19200000166893005,
+  0.1679999977350235,
+  0.16599999368190765,
+  0.10199999809265137,
+  0.08399999886751175,
+  0.10499999672174454,
+  0.0989999994635582,
+  0.11900000274181366,
+  0.06800000369548798,
+  0.1289999932050705,
+  0.15000000596046448,
+  0.13699999451637268,
+  0.08500000089406967,
+  -0.035999998450279236,
+  0.0989999994635582,
+  0.07500000298023224,
+  0.02800000086426735,
+  0.1379999965429306,
+  0.057999998331069946,
+  0.0949999988079071,
+  0.04500000178813934,
+  0.04899999871850014,
+  0.18199999630451202,
+  0.004999999888241291,
+  0.1379999965429306,
+  0.09300000220537186,
+  0.13600000739097595,
+  0.09000000357627869,
+  0.09000000357627869,
+  0.09300000220537186,
+  0.1550000011920929,
+  0.03799999877810478,
+  0.09099999815225601,
+  0.14100000262260437,
+  0.13199999928474426,
+  0.13300000131130219,
+  0.17100000381469727,
+  0.09200000017881393,
+  0.1720000058412552,
+  0.14100000262260437,
+  0.07599999755620956,
+  0.09799999743700027,
+  0.0949999988079071,
+  0.11800000071525574,
+  0.15600000321865082,
+  0.1289999932050705,
+  0.15199999511241913,
+  0.09399999678134918,
+  0.08299999684095383,
+  0.12399999797344208,
+  0.11400000005960464,
+  0.010999999940395355,
+  0.11800000071525574,
+  0.1289999932050705,
+  0.041999999433755875,
+  0.10499999672174454,
+  0.1080000028014183,
+  0.13600000739097595,
+  0.07400000095367432,
+  0.14399999380111694,
+  0.1599999964237213,
+  0.16899999976158142,
+  0.07000000029802322,
+  0.15299999713897705,
+  0.13300000131130219,
+  0.1850000023841858,
+  0.12600000202655792,
+  0.18199999630451202,
+  0.1599999964237213,
+  0.13099999725818634,
+  0.11999999731779099,
+  0.06199999898672104,
+  0.07800000160932541,
+  0.07800000160932541,
+  0.11400000005960464,
+  0.11400000005960464,
+  0.16099999845027924,
+  0.17399999499320984,
+  0.21299999952316284,
+  0.25999999046325684,
+  0.23499999940395355,
+  0.21199999749660492,
+  0.20999999344348907,
+  0.19599999487400055,
+  0.19200000166893005,
+  0.2370000034570694,
+  0.2750000059604645,
+  0.30000001192092896,
+  0.26100000739097595,
+  0.18799999356269836,
+  0.08100000023841858,
+  0.07100000232458115,
+  0.017999999225139618,
+  0.029999999329447746,
+  0.08100000023841858,
+  0.06400000303983688,
+  0.14000000059604645,
+  0.0689999982714653,
+  0.15299999713897705,
+  0.07199999690055847,
+  0.1679999977350235,
+  0.08500000089406967,
+  0.13099999725818634,
+  0.06400000303983688,
+  0.08900000154972076,
+  0.06400000303983688,
+  0.11999999731779099,
+  0.1899999976158142,
+  0.13899999856948853,
+  0.14000000059604645,
+  0.08500000089406967,
+  0.14800000190734863,
+  0.18700000643730164,
+  0.16300000250339508,
+  0.20499999821186066,
+  0.10199999809265137,
+  0.22200000286102295,
+  0.14900000393390656,
+  0.20499999821186066,
+  0.14100000262260437,
+  0.11599999666213989,
+  0.1809999942779541,
+  0.16500000655651093,
+  0.13300000131130219,
+  0.2630000114440918,
+  0.1809999942779541,
+  0.12300000339746475,
+  0.19900000095367432,
+  0.21299999952316284,
+  0.1850000023841858,
+  0.2409999966621399,
+  0.28600001335144043,
+  0.1289999932050705,
+  0.10899999737739563,
+  0.20000000298023224,
+  0.1340000033378601,
+  0.2240000069141388,
+  0.1120000034570694,
+  0.1720000058412552,
+  0.17000000178813934,
+  0.15700000524520874,
+  0.11400000005960464,
+  0.2029999941587448,
+  0.28999999165534973,
+  0.19900000095367432,
+  0.1379999965429306,
+  0.164000004529953,
+  0.1899999976158142,
+  0.16300000250339508,
+  0.09000000357627869,
+  0.1080000028014183,
+  0.17000000178813934,
+  0.1589999943971634,
+  0.1589999943971634,
+  0.16699999570846558,
+  0.09700000286102295,
+  0.2150000035762787,
+  0.15299999713897705,
+  0.23600000143051147,
+  0.16300000250339508,
+  0.1720000058412552,
+  0.21699999272823334,
+  0.17000000178813934,
+  0.10300000011920929,
+  0.16699999570846558,
+  0.14100000262260437,
+  0.17299999296665192,
+  0.15199999511241913,
+  0.15299999713897705,
+  0.10300000011920929,
+  0.1379999965429306,
+  0.17499999701976776,
+  0.14399999380111694,
+  0.16099999845027924,
+  0.2150000035762787,
+  0.15700000524520874,
+  0.23499999940395355,
+  0.29600000381469727,
+  0.22300000488758087,
+  0.19699999690055847,
+  0.20499999821186066,
+  0.18400000035762787,
+  0.19599999487400055,
+  0.2070000022649765,
+  0.15399999916553497,
+  0.10400000214576721,
+  0.14100000262260437,
+  0.11599999666213989,
+  0.1420000046491623,
+  0.15000000596046448,
+  0.10700000077486038,
+  0.11599999666213989,
+  0.07999999821186066,
+  0.15700000524520874,
+  0.23800000548362732,
+  0.1679999977350235,
+  0.04699999839067459,
+  0.13500000536441803,
+  0.13099999725818634,
+  0.09399999678134918,
+  0.04899999871850014,
+  0.10700000077486038,
+  0.12999999523162842,
+  0.10100000351667404,
+  0.13600000739097595,
+  0.14100000262260437,
+  0.1509999930858612,
+  0.16500000655651093,
+  0.0820000022649765,
+  0.09399999678134918,
+  0.11500000208616257,
+  0.09000000357627869,
+  0.1550000011920929,
+  0.1550000011920929,
+  0.17800000309944153,
+  0.07999999821186066,
+  0.017999999225139618,
+  0.1889999955892563,
+  0.14000000059604645,
+  0.16599999368190765,
+  0.16899999976158142,
+  0.1379999965429306,
+  0.1720000058412552,
+  0.14300000667572021,
+  0.08100000023841858,
+  0.13600000739097595,
+  0.1550000011920929,
+  0.03200000151991844,
+  0.1379999965429306,
+  0.03500000014901161,
+  0.07999999821186066,
+  0.11400000005960464,
+  0.0689999982714653,
+  0.19200000166893005,
+  0.13699999451637268,
+  0.22300000488758087,
+  0.08100000023841858,
+  0.17800000309944153,
+  0.052000001072883606,
+  0.1589999943971634,
+  0.11100000143051147,
+  0.2029999941587448,
+  0.13899999856948853,
+  0.16099999845027924,
+  0.1940000057220459,
+  0.15000000596046448,
+  0.21400000154972076,
+  0.1809999942779541,
+  0.15600000321865082,
+  0.12700000405311584,
+  0.1770000010728836,
+  0.14499999582767487,
+  0.11400000005960464,
+  0.1679999977350235,
+  0.21899999678134918,
+  0.12200000137090683,
+  0.11800000071525574,
+  0.19900000095367432,
+  0.20200000703334808,
+  0.17000000178813934,
+  0.10599999874830246,
+  0.14399999380111694,
+  0.1770000010728836,
+  0.17299999296665192,
+  0.15000000596046448,
+  0.09799999743700027,
+  0.1550000011920929,
+  0.1889999955892563,
+  0.08399999886751175,
+  0.15600000321865082,
+  0.04399999976158142,
+  0.11299999803304672,
+  0.054999999701976776,
+  0.09200000017881393,
+  0.16500000655651093,
+  0.19900000095367432,
+  0.1289999932050705,
+  0.12999999523162842,
+  0.14499999582767487,
+  0.17100000381469727,
+  0.13899999856948853,
+  0.15299999713897705,
+  0.1550000011920929,
+  0.10499999672174454,
+  0.08500000089406967,
+  0.14000000059604645,
+  0.1809999942779541,
+  0.09099999815225601,
+  0.16599999368190765,
+  0.20399999618530273,
+  0.04399999976158142,
+  0.09799999743700027,
+  0.2290000021457672,
+  0.164000004529953,
+  0.13600000739097595,
+  0.13699999451637268,
+  0.16599999368190765,
+  0.1589999943971634,
+  0.1289999932050705,
+  0.19300000369548798,
+  0.09799999743700027,
+  0.11699999868869781,
+  0.18700000643730164,
+  0.13600000739097595,
+  0.2160000056028366,
+  0.19699999690055847,
+  0.1889999955892563,
+  0.0729999989271164,
+  0.1120000034570694,
+  0.16500000655651093,
+  0.15000000596046448,
+  0.13600000739097595,
+  0.17399999499320984,
+  0.18000000715255737,
+  0.13899999856948853,
+  0.15700000524520874,
+  0.16699999570846558,
+  0.0949999988079071,
+  0.10100000351667404,
+  0.11400000005960464,
+  0.05299999937415123,
+  0.1340000033378601,
+  0.1770000010728836,
+  0.16599999368190765,
+  0.15299999713897705,
+  0.08799999952316284,
+  0.1720000058412552,
+  0.164000004529953,
+  0.11999999731779099,
+  0.0820000022649765,
+  0.15199999511241913,
+  0.125,
+  0.07000000029802322,
+  0.13699999451637268,
+  0.17800000309944153,
+  0.15000000596046448,
+  0.1770000010728836,
+  0.16899999976158142,
+  0.18299999833106995,
+  0.11100000143051147,
+  0.26100000739097595,
+  0.1509999930858612,
+  0.14300000667572021,
+  0.16699999570846558,
+  0.23199999332427979,
+  0.18299999833106995,
+  0.1679999977350235,
+  0.18799999356269836,
+  0.1720000058412552,
+  0.20399999618530273,
+  0.1809999942779541,
+  0.13500000536441803,
+  0.07699999958276749,
+  0.07100000232458115,
+  0.17800000309944153,
+  0.20600000023841858,
+  0.09200000017881393,
+  0.0820000022649765,
+  0.20100000500679016,
+  0.125,
+  0.20399999618530273,
+  0.12300000339746475,
+  0.19699999690055847,
+  0.10400000214576721,
+  0.15399999916553497,
+  0.09099999815225601,
+  0.16699999570846558,
+  0.1550000011920929,
+  0.1289999932050705,
+  0.0820000022649765,
+  0.09000000357627869,
+  0.1979999989271164,
+  0.1469999998807907,
+  0.12700000405311584,
+  0.24300000071525574,
+  0.17800000309944153,
+  0.14100000262260437,
+  0.21199999749660492,
+  0.23600000143051147,
+  0.09600000083446503,
+  0.10899999737739563,
+  0.23499999940395355,
+  0.17499999701976776,
+  0.19900000095367432,
+  0.25,
+  0.1979999989271164,
+  0.15000000596046448,
+  0.20200000703334808,
+  0.2160000056028366,
+  0.18400000035762787,
+  0.1589999943971634,
+  0.22300000488758087,
+  0.14900000393390656,
+  0.1979999989271164,
+  0.21899999678134918,
+  0.15199999511241913,
+  0.19499999284744263,
+  0.13199999928474426,
+  0.19200000166893005,
+  0.10000000149011612,
+  0.24199999868869781,
+  0.08399999886751175,
+  0.1679999977350235,
+  0.19300000369548798,
+  0.20499999821186066,
+  0.04699999839067459,
+  0.17599999904632568,
+  0.11299999803304672,
+  0.21299999952316284,
+  0.19099999964237213,
+  0.18400000035762787,
+  0.1550000011920929,
+  0.057999998331069946,
+  0.07100000232458115,
+  0.13899999856948853,
+  0.19599999487400055,
+  0.23800000548362732,
+  0.0430000014603138,
+  0.06499999761581421,
+  0.1469999998807907,
+  0.19599999487400055,
+  0.057999998331069946,
+  0.11400000005960464,
+  0.10100000351667404,
+  0.19699999690055847,
+  0.16599999368190765,
+  0.1340000033378601,
+  0.1889999955892563,
+  0.20200000703334808,
+  0.1889999955892563,
+  0.11800000071525574,
+  0.1120000034570694,
+  0.1340000033378601,
+  0.1420000046491623,
+  0.07400000095367432,
+  0.15700000524520874,
+  0.1889999955892563,
+  0.06300000101327896,
+  0.1420000046491623,
+  0.18799999356269836,
+  0.09799999743700027,
+  0.15199999511241913,
+  0.1289999932050705,
+  0.13199999928474426,
+  0.10300000011920929,
+  0.06499999761581421,
+  0.11800000071525574,
+  0.06499999761581421,
+  0.12700000405311584,
+  0.10199999809265137,
+  0.10000000149011612,
+  0.08699999749660492,
+  0.14300000667572021,
+  0.08500000089406967,
+  0.10599999874830246,
+  0.20800000429153442,
+  0.09300000220537186,
+  0.1599999964237213,
+  0.10199999809265137,
+  0.08299999684095383,
+  0.14800000190734863,
+  0.09799999743700027,
+  0.12999999523162842,
+  0.1809999942779541,
+  0.061000000685453415,
+  0.16599999368190765,
+  0.164000004529953,
+  0.08399999886751175,
+  0.1550000011920929,
+  0.05000000074505806,
+  0.18700000643730164,
+  0.15299999713897705,
+  0.028999999165534973,
+  0.20800000429153442,
+  0.06700000166893005,
+  0.1420000046491623,
+  0.11800000071525574,
+  0.1420000046491623
+ ],
+ "regime": {
+  "active": {
+   "1": {
+    "base_rate": 0.071,
+    "bss": 0.201,
+    "auc": 0.899,
+    "auc_climatology": 0.727
+   },
+   "2": {
+    "base_rate": 0.071,
+    "bss": 0.077,
+    "auc": 0.837,
+    "auc_climatology": 0.732
+   },
+   "3": {
+    "base_rate": 0.071,
+    "bss": 0.039,
+    "auc": 0.787,
+    "auc_climatology": 0.736
+   },
+   "4": {
+    "base_rate": 0.069,
+    "bss": 0.018,
+    "auc": 0.733,
+    "auc_climatology": 0.735
+   }
+  },
+  "break": {
+   "1": {
+    "base_rate": 0.235,
+    "bss": 0.31,
+    "auc": 0.835,
+    "auc_climatology": 0.463
+   },
+   "2": {
+    "base_rate": 0.238,
+    "bss": 0.113,
+    "auc": 0.704,
+    "auc_climatology": 0.464
+   },
+   "3": {
+    "base_rate": 0.24,
+    "bss": 0.049,
+    "auc": 0.643,
+    "auc_climatology": 0.459
+   },
+   "4": {
+    "base_rate": 0.24,
+    "bss": 0.024,
+    "auc": 0.61,
+    "auc_climatology": 0.462
+   }
+  },
+  "break_spell": {
+   "5": {
+    "base_rate": 0.596,
+    "bss": 0.1,
+    "auc": 0.712,
+    "auc_climatology": 0.597
+   },
+   "7": {
+    "base_rate": 0.365,
+    "bss": 0.187,
+    "auc": 0.766,
+    "auc_climatology": 0.512
+   },
+   "10": {
+    "base_rate": 0.161,
+    "bss": -0.013,
+    "auc": 0.653,
+    "auc_climatology": 0.48
+   },
+   "14": {
+    "base_rate": 0.031,
+    "bss": -0.072,
+    "auc": 0.69,
+    "auc_climatology": 0.802
+   }
+  }
+ },
+ "sowing": {
+  "sow_at": 0.75,
+  "first_rain_mm": 25.0,
+  "chance": {
+   "base_rate": 0.835,
+   "bss": 0.15,
+   "auc": 0.898,
+   "auc_climatology": 0.866,
+   "reliability": [
+    {
+     "forecast": 0.087,
+     "observed": 0.034,
+     "count": 536
+    },
+    {
+     "forecast": 0.158,
+     "observed": 0.112,
+     "count": 8411
+    },
+    {
+     "forecast": 0.255,
+     "observed": 0.242,
+     "count": 14684
+    },
+    {
+     "forecast": 0.353,
+     "observed": 0.328,
+     "count": 23018
+    },
+    {
+     "forecast": 0.452,
+     "observed": 0.455,
+     "count": 28016
+    },
+    {
+     "forecast": 0.551,
+     "observed": 0.58,
+     "count": 33204
+    },
+    {
+     "forecast": 0.651,
+     "observed": 0.686,
+     "count": 37043
+    },
+    {
+     "forecast": 0.752,
+     "observed": 0.79,
+     "count": 47972
+    },
+    {
+     "forecast": 0.855,
+     "observed": 0.889,
+     "count": 73141
+    },
+    {
+     "forecast": 0.975,
+     "observed": 0.98,
+     "count": 345495
+    }
+   ]
+  },
+  "rules": {
+   "overall": {
+    "first_rain": {
+     "sowings": 17513,
+     "failed_share": 0.179,
+     "mean_day_in_window": 5.8
+    },
+    "rain_rule": {
+     "sowings": 15595,
+     "failed_share": 0.064,
+     "mean_day_in_window": 11.6
+    },
+    "varsha": {
+     "sowings": 15595,
+     "failed_share": 0.051,
+     "mean_day_in_window": 12.8
+    }
+   },
+   "crop:cotton": {
+    "first_rain": {
+     "sowings": 3518,
+     "failed_share": 0.187,
+     "mean_day_in_window": 6.5
+    },
+    "rain_rule": {
+     "sowings": 3298,
+     "failed_share": 0.079,
+     "mean_day_in_window": 13.6
+    },
+    "varsha": {
+     "sowings": 3298,
+     "failed_share": 0.059,
+     "mean_day_in_window": 15.6
+    }
+   },
+   "season:2021": {
+    "first_rain": {
+     "sowings": 2934,
+     "failed_share": 0.124,
+     "mean_day_in_window": 2.4
+    },
+    "rain_rule": {
+     "sowings": 2811,
+     "failed_share": 0.064,
+     "mean_day_in_window": 5.9
+    },
+    "varsha": {
+     "sowings": 2811,
+     "failed_share": 0.041,
+     "mean_day_in_window": 6.9
+    }
+   },
+   "season:2022": {
+    "first_rain": {
+     "sowings": 2930,
+     "failed_share": 0.037,
+     "mean_day_in_window": 7.3
+    },
+    "rain_rule": {
+     "sowings": 2860,
+     "failed_share": 0.011,
+     "mean_day_in_window": 12.8
+    },
+    "varsha": {
+     "sowings": 2860,
+     "failed_share": 0.01,
+     "mean_day_in_window": 12.9
+    }
+   },
+   "season:2023": {
+    "first_rain": {
+     "sowings": 2912,
+     "failed_share": 0.303,
+     "mean_day_in_window": 10.7
+    },
+    "rain_rule": {
+     "sowings": 2354,
+     "failed_share": 0.035,
+     "mean_day_in_window": 19.9
+    },
+    "varsha": {
+     "sowings": 2354,
+     "failed_share": 0.016,
+     "mean_day_in_window": 20.6
+    }
+   },
+   "season:2024": {
+    "first_rain": {
+     "sowings": 2940,
+     "failed_share": 0.155,
+     "mean_day_in_window": 3.0
+    },
+    "rain_rule": {
+     "sowings": 2764,
+     "failed_share": 0.101,
+     "mean_day_in_window": 8.1
+    },
+    "varsha": {
+     "sowings": 2764,
+     "failed_share": 0.081,
+     "mean_day_in_window": 10.3
+    }
+   },
+   "season:2025": {
+    "first_rain": {
+     "sowings": 2930,
+     "failed_share": 0.243,
+     "mean_day_in_window": 4.9
+    },
+    "rain_rule": {
+     "sowings": 2519,
+     "failed_share": 0.07,
+     "mean_day_in_window": 12.2
+    },
+    "varsha": {
+     "sowings": 2519,
+     "failed_share": 0.039,
+     "mean_day_in_window": 14.2
+    }
+   },
+   "season:2026": {
+    "first_rain": {
+     "sowings": 2867,
+     "failed_share": 0.217,
+     "mean_day_in_window": 6.7
+    },
+    "rain_rule": {
+     "sowings": 2287,
+     "failed_share": 0.109,
+     "mean_day_in_window": 12.3
+    },
+    "varsha": {
+     "sowings": 2287,
+     "failed_share": 0.128,
+     "mean_day_in_window": 13.3
+    }
+   },
+   "crop:redgram": {
+    "first_rain": {
+     "sowings": 3513,
+     "failed_share": 0.202,
+     "mean_day_in_window": 5.7
+    },
+    "rain_rule": {
+     "sowings": 3222,
+     "failed_share": 0.078,
+     "mean_day_in_window": 12.0
+    },
+    "varsha": {
+     "sowings": 3222,
+     "failed_share": 0.062,
+     "mean_day_in_window": 14.0
+    }
+   },
+   "crop:maize": {
+    "first_rain": {
+     "sowings": 3513,
+     "failed_share": 0.132,
+     "mean_day_in_window": 5.7
+    },
+    "rain_rule": {
+     "sowings": 3222,
+     "failed_share": 0.029,
+     "mean_day_in_window": 12.0
+    },
+    "varsha": {
+     "sowings": 3222,
+     "failed_share": 0.025,
+     "mean_day_in_window": 12.2
+    }
+   },
+   "crop:soybean": {
+    "first_rain": {
+     "sowings": 3496,
+     "failed_share": 0.172,
+     "mean_day_in_window": 4.9
+    },
+    "rain_rule": {
+     "sowings": 2997,
+     "failed_share": 0.056,
+     "mean_day_in_window": 9.3
+    },
+    "varsha": {
+     "sowings": 2997,
+     "failed_share": 0.049,
+     "mean_day_in_window": 9.9
+    }
+   },
+   "crop:greengram": {
+    "first_rain": {
+     "sowings": 3473,
+     "failed_share": 0.204,
+     "mean_day_in_window": 6.2
+    },
+    "rain_rule": {
+     "sowings": 2856,
+     "failed_share": 0.079,
+     "mean_day_in_window": 10.8
+    },
+    "varsha": {
+     "sowings": 2856,
+     "failed_share": 0.061,
+     "mean_day_in_window": 11.9
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,998 @@
+source_district,source_mandal,lgd,method
+Adilabad,Adilabad (Urban),4634,manual
+Adilabad,Adilabad Rural,7142,spelling:0.96
+Adilabad,Adilabad Urban,4634,manual
+Adilabad,Bazarhathnoor,4636,exact
+Adilabad,Bela,4638,exact
+Adilabad,Bheempoor,7189,exact
+Adilabad,Bhoraj,,none
+Adilabad,Boath,4642,exact
+Adilabad,Gadiguda,7191,exact
+Adilabad,Gudihathnur,4647,exact
+Adilabad,Gudihatnoor,4647,exact
+Adilabad,Ichoda,4648,exact
+Adilabad,Inderavelly,4649,spelling:0.95
+Adilabad,Jainad,4650,spelling:0.83
+Adilabad,Jainath,4650,exact
+Adilabad,Mavala,7143,exact
+Adilabad,Narnoor,4670,exact
+Adilabad,Neradigonda,4672,exact
+Adilabad,Sathnala,,none
+Adilabad,Sirikonda,7190,exact
+Adilabad,Sonala,,none
+Adilabad,Talamadugu,4678,exact
+Adilabad,Tamsi,4679,exact
+Adilabad,Utnur,4683,exact
+Bhadradri Kothagudem,Allapalli,7259,exact
+Bhadradri Kothagudem,Annapureddipalle,7260,spelling:0.92
+Bhadradri Kothagudem,Aswapuram,5053,exact
+Bhadradri Kothagudem,Aswaraopeta,5054,exact
+Bhadradri Kothagudem,Bhadrachalam,,no-boundary
+Bhadradri Kothagudem,Burgampadu,5058,spelling:0.86
+Bhadradri Kothagudem,Chandrugonda,5059,exact
+Bhadradri Kothagudem,Cherla,5060,exact
+Bhadradri Kothagudem,Chunchupally,7232,exact
+Bhadradri Kothagudem,Dammapeta,5063,exact
+Bhadradri Kothagudem,Dummugudem,5064,exact
+Bhadradri Kothagudem,Gundala,5067,exact
+Bhadradri Kothagudem,Julurpad,5068,spelling:0.89
+Bhadradri Kothagudem,Karakagudem,7261,exact
+Bhadradri Kothagudem,Kothagudem,5074,exact
+Bhadradri Kothagudem,Laxmidevipalli,7233,exact
+Bhadradri Kothagudem,Manuguru,5079,spelling:0.93
+Bhadradri Kothagudem,Mulakalapalle,5081,spelling:0.92
+Bhadradri Kothagudem,Palawancha,5083,spelling:0.94
+Bhadradri Kothagudem,Pinapaka,5085,exact
+Bhadradri Kothagudem,Sujathanagar,7234,exact
+Bhadradri Kothagudem,Tekulapalle,5088,spelling:0.90
+Bhadradri Kothagudem,Yellandu,5097,exact
+Bhadradri-Kothagudem,Allapalli,7259,exact
+Bhadradri-Kothagudem,Annapureddipalle,7260,spelling:0.92
+Bhadradri-Kothagudem,Annapureddypalle,7260,spelling:0.92
+Bhadradri-Kothagudem,Aswapuram,5053,exact
+Bhadradri-Kothagudem,Aswaraopeta,5054,exact
+Bhadradri-Kothagudem,Bhadrachalam,,no-boundary
+Bhadradri-Kothagudem,Burgampadu,5058,spelling:0.86
+Bhadradri-Kothagudem,Chandrugonda,5059,exact
+Bhadradri-Kothagudem,Cherla,5060,exact
+Bhadradri-Kothagudem,Chunchupally,7232,exact
+Bhadradri-Kothagudem,Dammapeta,5063,exact
+Bhadradri-Kothagudem,Dummugudem,5064,exact
+Bhadradri-Kothagudem,Gundala,5067,exact
+Bhadradri-Kothagudem,Julurpad,5068,spelling:0.89
+Bhadradri-Kothagudem,Karakagudem,7261,exact
+Bhadradri-Kothagudem,Kothagudem,5074,exact
+Bhadradri-Kothagudem,Laxmidevipalli,7233,exact
+Bhadradri-Kothagudem,Manuguru,5079,spelling:0.93
+Bhadradri-Kothagudem,Mulakalapalle,5081,spelling:0.92
+Bhadradri-Kothagudem,Palawancha,5083,spelling:0.94
+Bhadradri-Kothagudem,Palwancha,5083,exact
+Bhadradri-Kothagudem,Pinapaka,5085,exact
+Bhadradri-Kothagudem,Sujathanagar,7234,exact
+Bhadradri-Kothagudem,Tekulapalle,5088,spelling:0.90
+Bhadradri-Kothagudem,Yellandu,5097,exact
+Hanumakkonda,Atmakur,5657,exact
+Hanumakkonda,Bheemadevarapalle,4997,manual
+Hanumakkonda,Damera,7334,exact
+Hanumakkonda,Dharmasagar,5664,exact
+Hanumakkonda,Elkathurthi,5005,exact
+Hanumakkonda,Hanumakkonda,5673,spelling:0.86
+Hanumakkonda,Hasanparthy,5674,exact
+Hanumakkonda,Inole,7251,manual
+Hanumakkonda,Kamalapur,5016,exact
+Hanumakkonda,Khazipet,7229,exact
+Hanumakkonda,Nadikuda,7343,exact
+Hanumakkonda,Parkal,5695,exact
+Hanumakkonda,Shayampet,5701,exact
+Hanumakkonda,Velair,7250,exact
+Hanumakonda,Atmakur,5657,exact
+Hanumakonda,Bheemadevarapalle,4997,manual
+Hanumakonda,Damera,7334,exact
+Hanumakonda,Dharmasagar,5664,exact
+Hanumakonda,Elkathurthi,5005,exact
+Hanumakonda,Hanumakonda,5673,spelling:0.86
+Hanumakonda,Hasanparthy,5674,exact
+Hanumakonda,Inole,7251,manual
+Hanumakonda,Kamalapur,5016,exact
+Hanumakonda,Khazipet,7229,exact
+Hanumakonda,Nadikuda,7343,exact
+Hanumakonda,Parkal,5695,exact
+Hanumakonda,Shayampet,5701,exact
+Hanumakonda,Velair,7250,exact
+Hyderabad,Amberpet,4980,exact
+Hyderabad,Ameerpet,4981,exact
+Hyderabad,Ammerpet,4980,spelling:0.93
+Hyderabad,Asifnagar,4982,exact
+Hyderabad,Bahadurpura,4983,exact
+Hyderabad,Bandlaguda,4984,exact
+Hyderabad,Charminar,4985,exact
+Hyderabad,Golkonda,4986,spelling:0.88
+Hyderabad,Himayatnagar,4987,exact
+Hyderabad,Khairatabad,4988,spelling:0.95
+Hyderabad,Maredpally,4989,exact
+Hyderabad,Marredpally,4989,exact
+Hyderabad,Musheerabad,4990,exact
+Hyderabad,Nampally,4991,exact
+Hyderabad,Saidabad,4992,exact
+Hyderabad,Secunderabad,4993,exact
+Hyderabad,Shaikpet,4994,exact
+Hyderabad,Tirumalagiri,4995,exact
+Hyderabad,Tirumalgiri,4995,spelling:0.96
+Jagtial,Beerpur,7207,exact
+Jagtial,Bheemaram,,no-boundary
+Jagtial,Buggaram,7209,exact
+Jagtial,Dharmapuri,5002,exact
+Jagtial,Endapalli,,none
+Jagtial,Gollapalle,5009,spelling:0.88
+Jagtial,Ibrahimpatnam,5012,exact
+Jagtial,Jagitial Rural,7208,exact
+Jagtial,Jagityal_Rural,7208,exact
+Jagtial,Jagtial,5013,exact
+Jagtial,Kathlapur,5020,spelling:0.94
+Jagtial,Kodimial,5021,exact
+Jagtial,Koratla,5024,spelling:0.86
+Jagtial,Malial,5028,exact
+Jagtial,Mallapur,5027,exact
+Jagtial,Medipalle,5031,spelling:0.88
+Jagtial,Metpalle,5032,spelling:0.86
+Jagtial,Pegadapalle,5038,spelling:0.90
+Jagtial,Raikal,5039,exact
+Jagtial,Sarangapur,5043,exact
+Jagtial,Velgatoor,5050,exact
+Jangaon,Bachannapeta,5658,exact
+Jangaon,Chilpur,7255,exact
+Jangaon,Devaruppala,5663,spelling:0.90
+Jangaon,Ganpur_Stn,5670,manual
+Jangaon,Ganpur_stn,5670,manual
+Jangaon,Ghanpur (Stn),5670,exact
+Jangaon,Gundala,5330,manual
+Jangaon,Jangaon,5675,exact
+Jangaon,Kodakandla,5678,exact
+Jangaon,Lingalaghanpur,5681,exact
+Jangaon,Narmetta,5690,exact
+Jangaon,Palakurthi,5694,exact
+Jangaon,Raghunathpalle,5697,exact
+Jangaon,Tharigoppula,7254,exact
+Jangaon,Zaffergadh,5706,exact
+Jayashankar,Bhupalpalle,5659,exact
+Jayashankar,Chityal,5662,exact
+Jayashankar,Ghanapur_Mulug,5669,manual
+Jayashankar,Kataram,5019,exact
+Jayashankar,Kothapallygori,,none
+Jayashankar,Mahadevpur,5025,exact
+Jayashankar,Malharrao,5026,exact
+Jayashankar,Mogullapalle,5686,exact
+Jayashankar,Mutharam_Mahadevpur,5034,manual
+Jayashankar,Palmela,7210,spelling:0.93
+Jayashankar,Regonda,5699,exact
+Jayashankar,Tekumatla,7252,exact
+Jayashankar Bhupalpally,Bhupalpalle,5659,exact
+Jayashankar Bhupalpally,Chityal,5662,exact
+Jayashankar Bhupalpally,Eturunagaram,5667,spelling:0.96
+Jayashankar Bhupalpally,Ghanapur_Mulug,5669,manual
+Jayashankar Bhupalpally,Govindaraopet,5671,exact
+Jayashankar Bhupalpally,Kannaigudem,7253,exact
+Jayashankar Bhupalpally,Kataram,5019,exact
+Jayashankar Bhupalpally,Mahadevpur,5025,exact
+Jayashankar Bhupalpally,Malharrao,5026,exact
+Jayashankar Bhupalpally,Mangapet,5684,exact
+Jayashankar Bhupalpally,Mogullapalle,5686,exact
+Jayashankar Bhupalpally,Mulug,5687,exact
+Jayashankar Bhupalpally,Mutharam_Mahadevpur,5034,manual
+Jayashankar Bhupalpally,Palmela,7210,spelling:0.93
+Jayashankar Bhupalpally,Regonda,5699,exact
+Jayashankar Bhupalpally,Tadvai,5702,exact
+Jayashankar Bhupalpally,Tekumatla,7252,exact
+Jayashankar Bhupalpally,Venkatapur,5704,exact
+Jayashankar Bhupalpally,Venkatapuram,5094,exact
+Jayashankar Bhupalpally,Wazeed,5095,exact
+Jayashankar-Bhupalpally,Bhupalpalle,5659,exact
+Jayashankar-Bhupalpally,Chityal,5662,exact
+Jayashankar-Bhupalpally,Eturunagaram,5667,spelling:0.96
+Jayashankar-Bhupalpally,Ghanapur_Mulug,5669,manual
+Jayashankar-Bhupalpally,Ghanpur (Mulug),5669,spelling:0.92
+Jayashankar-Bhupalpally,Govindaraopet,5671,exact
+Jayashankar-Bhupalpally,Kannaigudem,7253,exact
+Jayashankar-Bhupalpally,Kataram,5019,exact
+Jayashankar-Bhupalpally,Mahadevpur,5025,exact
+Jayashankar-Bhupalpally,Malhalrrao,5026,spelling:0.94
+Jayashankar-Bhupalpally,Malharrao,5026,exact
+Jayashankar-Bhupalpally,Mangapet,5684,exact
+Jayashankar-Bhupalpally,Mogullapalle,5686,exact
+Jayashankar-Bhupalpally,Mulug,5687,exact
+Jayashankar-Bhupalpally,Mutharam Mahadevpur,5034,manual
+Jayashankar-Bhupalpally,Mutharam_Mahadevpur,5034,manual
+Jayashankar-Bhupalpally,Palimela,7210,exact
+Jayashankar-Bhupalpally,Palmela,7210,spelling:0.93
+Jayashankar-Bhupalpally,Regonda,5699,exact
+Jayashankar-Bhupalpally,Tadvai,5702,exact
+Jayashankar-Bhupalpally,Tekumatla,7252,exact
+Jayashankar-Bhupalpally,Venkatapur,5704,exact
+Jayashankar-Bhupalpally,Venkatapuram,5094,exact
+Jayashankar-Bhupalpally,Wazeed,5095,exact
+Jogulamba Gadwal,Aiza,5205,spelling:0.86
+Jogulamba Gadwal,Alampur,5206,exact
+Jogulamba Gadwal,Dharur,5219,exact
+Jogulamba Gadwal,Gadwal,5222,exact
+Jogulamba Gadwal,Ghattu,5224,exact
+Jogulamba Gadwal,Itikyal,5227,exact
+Jogulamba Gadwal,Kaloor_Timmanadoddi,7286,spelling:0.97
+Jogulamba Gadwal,Maldakal,5245,exact
+Jogulamba Gadwal,Manopad,5246,spelling:0.93
+Jogulamba Gadwal,Rajoli,7211,exact
+Jogulamba Gadwal,Undavelli,7285,exact
+Jogulamba Gadwal,Waddepalle,5265,exact
+Jogulamba Gadwal,Yerravalli,,none
+Jogulamba-Gadwal,Aiza,5205,spelling:0.86
+Jogulamba-Gadwal,Alampur,5206,exact
+Jogulamba-Gadwal,Dharur,5219,exact
+Jogulamba-Gadwal,Gadwal,5222,exact
+Jogulamba-Gadwal,Ghattu,5224,exact
+Jogulamba-Gadwal,Itikyal,5227,exact
+Jogulamba-Gadwal,Kaloor Timmanadoddi,7286,spelling:0.97
+Jogulamba-Gadwal,Kaloor_Timmanadoddi,7286,spelling:0.97
+Jogulamba-Gadwal,Maldakal,5245,exact
+Jogulamba-Gadwal,Manopad,5246,spelling:0.93
+Jogulamba-Gadwal,Rajoli,7211,exact
+Jogulamba-Gadwal,Undavelli,7285,exact
+Jogulamba-Gadwal,Waddepalle,5265,exact
+Kamareddy,Banswada,5420,exact
+Kamareddy,Bhiknoor,5422,exact
+Kamareddy,Bhiknur,5422,exact
+Kamareddy,Bibipet,7212,exact
+Kamareddy,Bichkunda,5423,exact
+Kamareddy,Birkoor,5424,exact
+Kamareddy,Domakonda,5428,exact
+Kamareddy,Dongli,,none
+Kamareddy,Gandhari,5429,exact
+Kamareddy,Jukkal,5431,exact
+Kamareddy,Kamareddy,5432,exact
+Kamareddy,Lingampet,5435,exact
+Kamareddy,Machareddy,5436,exact
+Kamareddy,Madnur,5437,exact
+Kamareddy,Mohammadnagar,,none
+Kamareddy,Naga_Reddipet,5440,spelling:0.91
+Kamareddy,Nagireddypet,5440,exact
+Kamareddy,Nasurullabad,7213,exact
+Kamareddy,Nizamsagar,5444,exact
+Kamareddy,Palwancha,,no-boundary
+Kamareddy,Pedda Kodapgal,7249,exact
+Kamareddy,Pitlam,5445,exact
+Kamareddy,Rajampet,7214,exact
+Kamareddy,Ramareddy,7248,exact
+Kamareddy,Sadasivanagar,5447,exact
+Kamareddy,Tadwai,5449,exact
+Kamareddy,Yellareddy,5453,exact
+Karimnagar,Chigurumamidi,5000,exact
+Karimnagar,Choppadandi,5001,exact
+Karimnagar,Ellandakunta,7206,exact
+Karimnagar,Gangadhara,5008,exact
+Karimnagar,Gannervaram,7205,manual
+Karimnagar,Huzurabad,5011,exact
+Karimnagar,Jammikunta,5014,exact
+Karimnagar,Karimnagar,5018,manual
+Karimnagar,Karimnagar Rural,7215,manual
+Karimnagar,Karimnagar_Rural,7215,manual
+Karimnagar,Kothapalle,7204,spelling:0.88
+Karimnagar,Manakondur,5029,exact
+Karimnagar,Ramadugu,5040,exact
+Karimnagar,Shankarapatnam,5044,exact
+Karimnagar,Thimmapur,5048,exact
+Karimnagar,V Saidapur,5042,exact
+Karimnagar,V_Saidapur,5042,exact
+Karimnagar,Veenavanka,5049,exact
+Khammam,Bonakal,5057,exact
+Khammam,Chinthakani,5061,exact
+Khammam,Enkuru,5065,spelling:0.91
+Khammam,Kalluru,5069,spelling:0.91
+Khammam,Kamepalle,5070,spelling:0.88
+Khammam,Khammam (Rural),5071,manual
+Khammam,Khammam (Urban),5072,manual
+Khammam,Khammam_Rural,5071,manual
+Khammam,Khammam_Urban,5072,manual
+Khammam,Konijerla,5073,exact
+Khammam,Kusumanchi,5077,exact
+Khammam,Madhira,5078,exact
+Khammam,Mudigonda,5080,exact
+Khammam,Nelakondapalle,5082,spelling:0.92
+Khammam,Penuballi,5084,exact
+Khammam,Raghunadhapalem,7258,exact
+Khammam,Sathupalle,5086,spelling:0.88
+Khammam,Singareni,5087,exact
+Khammam,Thallada,5089,exact
+Khammam,Thirumalayapalem,5090,exact
+Khammam,Tirumalayapalem,5090,exact
+Khammam,Vemsoor,5093,exact
+Khammam,Wyra,5096,exact
+Khammam,Yerrupalem,5098,exact
+Komaram Bheem-Asifabad,Asifabad,4635,exact
+Komaram Bheem-Asifabad,Bejjur,4637,exact
+Komaram Bheem-Asifabad,Chintalamanepally,7203,exact
+Komaram Bheem-Asifabad,Dahegaon,4644,exact
+Komaram Bheem-Asifabad,Jainoor,4651,exact
+Komaram Bheem-Asifabad,Kagaznagar,4655,exact
+Komaram Bheem-Asifabad,Kerameri,4657,exact
+Komaram Bheem-Asifabad,Kouthala,4660,exact
+Komaram Bheem-Asifabad,Lingapur,7201,exact
+Komaram Bheem-Asifabad,Penchikalpet,7202,spelling:0.91
+Komaram Bheem-Asifabad,Rebbana,4674,spelling:0.83
+Komaram Bheem-Asifabad,Sirpur_T,4676,manual
+Komaram Bheem-Asifabad,Sirpur_U,4677,manual
+Komaram Bheem-Asifabad,Tiryani,4682,exact
+Komaram Bheem-Asifabad,Wankdi,4685,spelling:0.92
+Kumarambheem Asifabad,Asifabad,4635,exact
+Kumarambheem Asifabad,Bejjur,4637,exact
+Kumarambheem Asifabad,Chintalamanepally,7203,exact
+Kumarambheem Asifabad,Dahegaon,4644,exact
+Kumarambheem Asifabad,Jainoor,4651,exact
+Kumarambheem Asifabad,Kagaznagar,4655,exact
+Kumarambheem Asifabad,Kerameri,4657,exact
+Kumarambheem Asifabad,Kouthala,4660,exact
+Kumarambheem Asifabad,Lingapur,7201,exact
+Kumarambheem Asifabad,Penchikalpet,7202,spelling:0.91
+Kumarambheem Asifabad,Rebbana,4674,spelling:0.83
+Kumarambheem Asifabad,Sirpur_T,4676,manual
+Kumarambheem Asifabad,Sirpur_U,4677,manual
+Kumarambheem Asifabad,Tiryani,4682,exact
+Kumarambheem Asifabad,Wankdi,4685,spelling:0.92
+Kumuram Bheem,Asifabad,4635,exact
+Kumuram Bheem,Bejjur,4637,exact
+Kumuram Bheem,Chintalamanepally,7203,exact
+Kumuram Bheem,Dahegaon,4644,exact
+Kumuram Bheem,Jainoor,4651,exact
+Kumuram Bheem,Kagaznagar,4655,exact
+Kumuram Bheem,Kerameri,4657,exact
+Kumuram Bheem,Kouthala,4660,exact
+Kumuram Bheem,Lingapur,7201,exact
+Kumuram Bheem,Penchikalpet,7202,spelling:0.91
+Kumuram Bheem,Rebbana,4674,spelling:0.83
+Kumuram Bheem,Sirpur_T,4676,manual
+Kumuram Bheem,Sirpur_U,4677,manual
+Kumuram Bheem,Tiryani,4682,exact
+Kumuram Bheem,Wankdi,4685,spelling:0.92
+Kumuram Bheem - Asifabad,Asifabad,4635,exact
+Kumuram Bheem - Asifabad,Bejjur,4637,exact
+Kumuram Bheem - Asifabad,Chintalamanepally,7203,exact
+Kumuram Bheem - Asifabad,Dahegaon,4644,exact
+Kumuram Bheem - Asifabad,Jainoor,4651,exact
+Kumuram Bheem - Asifabad,Kagaznagar,4655,exact
+Kumuram Bheem - Asifabad,Kerameri,4657,exact
+Kumuram Bheem - Asifabad,Kouthala,4660,exact
+Kumuram Bheem - Asifabad,Lingapur,7201,exact
+Kumuram Bheem - Asifabad,Penchikalpet,7202,spelling:0.91
+Kumuram Bheem - Asifabad,Rebbena,4674,exact
+Kumuram Bheem - Asifabad,Sirpur_T,4676,manual
+Kumuram Bheem - Asifabad,Sirpur_U,4677,manual
+Kumuram Bheem - Asifabad,Tiryani,4682,exact
+Kumuram Bheem - Asifabad,Wankdi,4685,spelling:0.92
+Mahabubabad,Bayyaram,5055,exact
+Mahabubabad,Chinnagudur,7256,exact
+Mahabubabad,Danthalapalle,7257,exact
+Mahabubabad,Dornakal,5665,exact
+Mahabubabad,Ganagavaram,7216,spelling:0.84
+Mahabubabad,Gangavaram,7216,spelling:0.89
+Mahabubabad,Garla,5066,exact
+Mahabubabad,Gudur,5672,exact
+Mahabubabad,Inugurthy,,none
+Mahabubabad,Kesamudram,5676,exact
+Mahabubabad,Kothaguda,5679,spelling:0.82
+Mahabubabad,Kuravi,5680,exact
+Mahabubabad,Mahabubabad,5683,spelling:0.95
+Mahabubabad,Maripeda,5685,exact
+Mahabubabad,Narsimhulapet,5692,exact
+Mahabubabad,Nellikudur,5689,spelling:0.89
+Mahabubabad,Peddavangara,7217,exact-other-district
+Mahabubabad,Seerole,,none
+Mahabubabad,Thorrur,5703,exact
+Mahabubnagar,Addakal,5204,exact
+Mahabubnagar,Balanagar,5210,exact
+Mahabubnagar,Bhoothpur,5212,exact
+Mahabubnagar,Chinna Chintha Kunta,5215,exact
+Mahabubnagar,Chinna_Chintha_Kunta,5215,exact
+Mahabubnagar,Chinna_chintha_kunta,5215,exact
+Mahabubnagar,Damaragidda,5216,exact
+Mahabubnagar,Devarakadara,5217,exact
+Mahabubnagar,Devarkadara,5217,spelling:0.96
+Mahabubnagar,Dhanwada,5218,exact
+Mahabubnagar,Gandeed,5515,exact
+Mahabubnagar,Hanwada,5226,exact
+Mahabubnagar,Jadcherla,5228,exact
+Mahabubnagar,Koilkonda,5233,exact
+Mahabubnagar,Kosgi,5236,exact
+Mahabubnagar,Koukuntla,,none
+Mahabubnagar,Krishna,7218,exact
+Mahabubnagar,Maddur,5240,exact
+Mahabubnagar,Maganoor,5242,exact
+Mahabubnagar,Mahabubnagar (U),7329,manual
+Mahabubnagar,Mahabubnagar Rural,5243,manual
+Mahabubnagar,Mahabubnagar_Rural,5243,manual
+Mahabubnagar,Mahabubnagar_Urban,7329,manual
+Mahabubnagar,Makthal,5244,exact
+Mahabubnagar,Marikal,7277,exact
+Mahabubnagar,Midjil,5247,exact
+Mahabubnagar,Mohammamdabad,,none
+Mahabubnagar,Musapet,7219,exact
+Mahabubnagar,Narayanpet,5249,exact
+Mahabubnagar,Narva,5250,exact
+Mahabubnagar,Nawabpet,5251,exact-district-order
+Mahabubnagar,Rajapur,7276,exact
+Mahabubnagar,Utkoor,5261,exact
+Mancherial,Bellampalle,4639,spelling:0.89
+Mancherial,Bellampally,4639,exact
+Mancherial,Bheemaram,7192,exact
+Mancherial,Bheemini,4641,exact
+Mancherial,Bhimaram,7192,exact
+Mancherial,Chennur,4643,exact
+Mancherial,Dandepalle,4645,spelling:0.89
+Mancherial,Hajipur,7194,exact
+Mancherial,Jaipur,4652,exact
+Mancherial,Jannaram,4653,exact
+Mancherial,Kannepalli,7195,exact
+Mancherial,Kasipet,4656,exact
+Mancherial,Kotapalle,4659,spelling:0.88
+Mancherial,Kotapally,4659,exact
+Mancherial,Luxettipet,4665,exact
+Mancherial,Mancherial,4667,exact
+Mancherial,Mandamarri,4668,exact
+Mancherial,Naspur,7193,exact
+Mancherial,Nennal,4671,spelling:0.80
+Mancherial,Tandur,4680,exact
+Mancherial,Vemanpalle,4684,spelling:0.89
+Mancherial,Vemanpally,4684,exact
+Medak,Alladurg,5267,exact
+Medak,Chegunta,5269,exact
+Medak,Chilipched,7266,spelling:0.93
+Medak,Chilpched,7266,exact
+Medak,Havelighanpur,7262,spelling:0.96
+Medak,Kowdipalle,5283,spelling:0.89
+Medak,Kulcharam,5284,exact
+Medak,Manoharabad,7265,exact
+Medak,Masaipet,,none
+Medak,Medak,5286,exact
+Medak,Narsapur,5292,exact
+Medak,Narsingi,7264,exact
+Medak,Nizampet,7263,exact
+Medak,Papannapet,5294,exact
+Medak,Ramayampet,5298,exact
+Medak,Regode,5300,exact-other-district
+Medak,Shankarampet_ R,5304,exact
+Medak,Shankarampet_A,5303,exact
+Medak,Shankarampet_R,5304,exact
+Medak,Shivampet,5305,exact
+Medak,Tekmal,5307,exact
+Medak,Tupran,5309,exact
+Medak,Yeldurthy,5311,exact
+Medchal-Malkajgiri,Alwal,7338,exact
+Medchal-Malkajgiri,Bachpalle,7298,spelling:0.80
+Medchal-Malkajgiri,Balanagar,7339,exact
+Medchal-Malkajgiri,Dundigal Gandimaisamma,7220,exact
+Medchal-Malkajgiri,Dundigal_Gandimaisamma,7220,exact
+Medchal-Malkajgiri,Ghatkesar,5516,exact
+Medchal-Malkajgiri,Ghatkeshar,5516,exact
+Medchal-Malkajgiri,Kapra,7297,exact
+Medchal-Malkajgiri,Keesara,5520,exact
+Medchal-Malkajgiri,Kukatpally,7341,exact
+Medchal-Malkajgiri,Malkajgiri,7340,exact
+Medchal-Malkajgiri,Medchal,5525,exact
+Medchal-Malkajgiri,Medchel,5525,spelling:0.83
+Medchal-Malkajgiri,Medipally,7221,exact
+Medchal-Malkajgiri,Muduchinthalapally,7353,exact
+Medchal-Malkajgiri,Qutballapur,5532,spelling:0.90
+Medchal-Malkajgiri,Quthbullapur,5532,exact
+Medchal-Malkajgiri,Shamirpet,5536,exact
+Medchal-Malkajgiri,Uppal,7342,exact
+Medchal_Malkajgiri,Alwal,7338,exact
+Medchal_Malkajgiri,Bachpalle,7298,spelling:0.80
+Medchal_Malkajgiri,Balanagar,7339,exact
+Medchal_Malkajgiri,Dundigal_Gandimaisamma,7220,exact
+Medchal_Malkajgiri,Ghatkesar,5516,exact
+Medchal_Malkajgiri,Kapra,7297,exact
+Medchal_Malkajgiri,Keesara,5520,exact
+Medchal_Malkajgiri,Kukatpally,7341,exact
+Medchal_Malkajgiri,Malkajgiri,7340,exact
+Medchal_Malkajgiri,Medchel,5525,spelling:0.83
+Medchal_Malkajgiri,Medipally,7221,exact
+Medchal_Malkajgiri,Quthbullapur,5532,exact
+Medchal_Malkajgiri,Shamirpet,5536,exact
+Medchal_Malkajgiri,Uppal,7342,exact
+Mulug,Eturunagaram,5667,spelling:0.96
+Mulug,Govindaraopet,5671,exact
+Mulug,Kannaigudem,7253,exact
+Mulug,Mangapet,5684,exact
+Mulug,Mulug,5687,exact
+Mulug,Tadvai,5702,exact
+Mulug,Venkatapur,5704,exact
+Mulug,Venkatapuram,5094,exact
+Mulug,Wazeed,5095,exact
+Mulugu,Eturunagaram,5667,spelling:0.96
+Mulugu,Govindaraopet,5671,exact
+Mulugu,Kannaigudem,7253,exact
+Mulugu,Mallampally,,none
+Mulugu,Mangapet,5684,exact
+Mulugu,Mulug,5687,exact
+Mulugu,Tadvai,5702,exact
+Mulugu,Venkatapur,5704,exact
+Mulugu,Venkatapuram,5094,exact
+Mulugu,Wazeed,5095,exact
+Nagarkurnool,Achampet,5203,spelling:0.93
+Nagarkurnool,Amrabad,5208,exact
+Nagarkurnool,Balmoor,5211,exact
+Nagarkurnool,Bijinapalle,5213,exact
+Nagarkurnool,Charakonda,7283,exact
+Nagarkurnool,Kalwakurthy,5229,exact
+Nagarkurnool,Kodair,5231,exact
+Nagarkurnool,Kollapur,5234,exact
+Nagarkurnool,Lingal,5239,exact
+Nagarkurnool,Nagar_Kurnool,5248,exact
+Nagarkurnool,Nagarkurnool,5248,exact
+Nagarkurnool,Padra,7284,spelling:0.91
+Nagarkurnool,Peddakothapalle,5254,exact
+Nagarkurnool,Pentlavelli,7282,exact
+Nagarkurnool,Tadoor,5256,exact
+Nagarkurnool,Telkapalle,5258,exact
+Nagarkurnool,Thimmajipeta,5259,exact
+Nagarkurnool,Uppunuthala,5260,spelling:0.95
+Nagarkurnool,Urkonda,7303,exact-other-district
+Nagarkurnool,Vangoor,5262,exact
+Nagarkurnool,Veldanda,5264,exact
+Nalgonda,Adavi Devula Palli,7287,exact
+Nalgonda,Adavi devula palli,7287,exact
+Nalgonda,Adavidevulapalli,7287,exact
+Nalgonda,Anumula Haliya,5314,manual
+Nalgonda,Anumula_Haliya,5314,manual
+Nalgonda,Chandampet,5320,exact
+Nalgonda,Chandur,5321,exact
+Nalgonda,Chinthapalle,5323,spelling:0.89
+Nalgonda,Chityala,5324,exact
+Nalgonda,Damaracherla,5327,spelling:0.91
+Nalgonda,Devarakonda,5328,exact
+Nalgonda,Gattuppal,,none
+Nalgonda,Gudipally,,none
+Nalgonda,Gundlapalle,5331,spelling:0.90
+Nalgonda,Gurrampode,5332,exact
+Nalgonda,Kanagal,5335,exact
+Nalgonda,Kangal,5335,spelling:0.92
+Nalgonda,Kattangoor,5336,exact
+Nalgonda,Kethepalle,5337,spelling:0.88
+Nalgonda,Kondamallapally,7288,spelling:0.92
+Nalgonda,Madugulapally,7222,exact
+Nalgonda,Marriguda,5340,exact
+Nalgonda,Miryalaguda,5343,exact
+Nalgonda,Munugode,5347,exact
+Nalgonda,Nakrekal,5349,exact
+Nalgonda,Nalgonda,5350,exact
+Nalgonda,Nampalle,5351,spelling:0.86
+Nalgonda,Narketpalle,5353,spelling:0.90
+Nalgonda,Neredugommu,7289,exact
+Nalgonda,Nidamanur,5355,exact
+Nalgonda,Pedda Adesherlapalle,5357,spelling:0.87
+Nalgonda,Pedda_Adiserlapalle,5357,spelling:0.93
+Nalgonda,Pedda_adiserlapalle,5357,spelling:0.93
+Nalgonda,Peddavura,5358,exact
+Nalgonda,Saligouraram,5363,exact
+Nalgonda,Thipparthi,5365,exact
+Nalgonda,Thripuraram,5367,exact
+Nalgonda,Tirumalagiri Sagar,7223,exact
+Nalgonda,Tirumalagiri_Sagar,7223,exact
+Nalgonda,Vemulapalle,5370,spelling:0.90
+Narayanpet,Damaragidda,5216,exact
+Narayanpet,Dhanwada,5218,exact
+Narayanpet,Gundmal,,none
+Narayanpet,Kosgi,5236,exact
+Narayanpet,Kothapalle,,none
+Narayanpet,Krishna,7218,exact
+Narayanpet,Maddur,5240,exact
+Narayanpet,Maganoor,5242,exact
+Narayanpet,Makthal,5244,exact
+Narayanpet,Marikal,7277,exact
+Narayanpet,Narayanpet,5249,exact
+Narayanpet,Narva,5250,exact
+Narayanpet,Utkoor,5261,exact
+Nirmal,Basar,7200,exact
+Nirmal,Bhainsa,4640,exact
+Nirmal,Dastuarabad,7198,spelling:0.95
+Nirmal,Dilawarpur,4646,exact
+Nirmal,Kaddam Peddur,4654,manual
+Nirmal,Kaddampeddur,4654,manual
+Nirmal,Khanapur,4658,exact
+Nirmal,Khanpur,4658,spelling:0.92
+Nirmal,Kubeer,4661,exact
+Nirmal,Kuntala,4662,exact
+Nirmal,Laxmanchanda,4663,exact
+Nirmal,Lokeswaram,4664,exact
+Nirmal,Mamda,4666,exact
+Nirmal,Mudhole,4669,exact
+Nirmal,Narsapur G,7197,exact
+Nirmal,Narsapur_G,7197,exact
+Nirmal,Nirmal,4673,exact
+Nirmal,Nirmal Rural,7336,exact
+Nirmal,Nirmal_Rural,7336,exact
+Nirmal,Pembi,7199,exact
+Nirmal,Sarangapur,4675,exact
+Nirmal,Soan,7196,exact
+Nirmal,Tanur,4681,exact
+Nizamabad,Alur,,no-boundary
+Nizamabad,Armur,5418,exact
+Nizamabad,Balkonda,5419,exact
+Nizamabad,Bheemgal,5421,exact
+Nizamabad,Bodhan,5425,exact
+Nizamabad,Chandur,7351,exact
+Nizamabad,Dharpalle,5426,exact
+Nizamabad,Dichpalle,5427,exact
+Nizamabad,Donkeshwar,,none
+Nizamabad,Indalwai,7243,exact
+Nizamabad,Jakranpalle,5430,exact
+Nizamabad,Kammarpalle,5433,spelling:0.95
+Nizamabad,Kotgiri,5434,exact
+Nizamabad,Makloor,5438,exact
+Nizamabad,Mendora,7244,exact
+Nizamabad,Mortad,5439,exact
+Nizamabad,Mosra,7350,spelling:0.91
+Nizamabad,Mugpal,7224,exact
+Nizamabad,Mupkal,7245,exact
+Nizamabad,Nandipet,5441,exact
+Nizamabad,Navipet,5442,exact
+Nizamabad,Nizamabad North,7242,exact
+Nizamabad,Nizamabad Rural,5443,exact
+Nizamabad,Nizamabad South,7330,exact
+Nizamabad,Nizamabad_North,7242,exact
+Nizamabad,Nizamabad_Rural,5443,exact
+Nizamabad,Nizamabad_South,7330,exact
+Nizamabad,Pothangal,,none
+Nizamabad,Ranjal,5446,spelling:0.83
+Nizamabad,Rudrur,7247,exact
+Nizamabad,Saloora,,none
+Nizamabad,Sirkonda,5448,exact
+Nizamabad,Vailpur,5451,manual
+Nizamabad,Varni,5450,exact
+Nizamabad,Yeda_Palle,5452,exact
+Nizamabad,Yedapalle,5452,exact
+Nizamabad,Yergatla,7246,exact
+Peddapalle,Antargoan,7235,manual
+Peddapalle,Dharmaram,5003,exact
+Peddapalle,Elgaid,5004,spelling:0.92
+Peddapalle,Julapalle,5015,spelling:0.88
+Peddapalle,Kamanpur,5017,exact
+Peddapalle,Manthani,5030,exact
+Peddapalle,Mutharam_Manthani,5035,manual
+Peddapalle,Odela,5036,exact
+Peddapalle,Palakurthy,7236,exact
+Peddapalle,Peddapalle,5037,spelling:0.88
+Peddapalle,Ramagiri,7237,exact
+Peddapalle,Ramagundam,5041,exact
+Peddapalle,Srirampur,5046,exact
+Peddapalle,Sultanabad,5047,exact
+Peddapalli,Antargoan,7235,manual
+Peddapalli,Dharmaram,5003,exact
+Peddapalli,Elgaid,5004,spelling:0.92
+Peddapalli,Julapalle,5015,spelling:0.88
+Peddapalli,Kamanpur,5017,exact
+Peddapalli,Manthani,5030,exact
+Peddapalli,Mutharam Manthani,5035,manual
+Peddapalli,Mutharam_Manthani,5035,manual
+Peddapalli,Odela,5036,exact
+Peddapalli,Palakurthy,7236,exact
+Peddapalli,Peddapalle,5037,spelling:0.88
+Peddapalli,Peddapalli,5037,exact
+Peddapalli,Ramagiri,7237,exact
+Peddapalli,Ramagundam,5041,exact
+Peddapalli,Srirampur,5046,exact
+Peddapalli,Sultanabad,5047,exact
+Rajanna Sircilla,Boinpalle,4998,spelling:0.88
+Rajanna Sircilla,Chandurthi,4999,exact
+Rajanna Sircilla,Ellanthakunta,5006,exact
+Rajanna Sircilla,Gambhiraopeta,5007,spelling:0.96
+Rajanna Sircilla,Konaraopeta,5023,spelling:0.95
+Rajanna Sircilla,Mustabad,5033,exact
+Rajanna Sircilla,Rudrangi,7240,exact-other-district
+Rajanna Sircilla,Sirsilla,5045,spelling:0.86
+Rajanna Sircilla,Thangallapalle,7238,spelling:0.91
+Rajanna Sircilla,Veernapalle,7241,spelling:0.89
+Rajanna Sircilla,Vemulawada,5051,exact
+Rajanna Sircilla,Vemulawada_Rural,7239,exact
+Rajanna Sircilla,Yellareddypeta,5052,spelling:0.96
+Rajanna-Siricilla,Boinpalle,4998,spelling:0.88
+Rajanna-Siricilla,Chandurthi,4999,exact
+Rajanna-Siricilla,Ellanthakunta,5006,exact
+Rajanna-Siricilla,Gambhiraopeta,5007,spelling:0.96
+Rajanna-Siricilla,Konaraopeta,5023,spelling:0.95
+Rajanna-Siricilla,Mustabad,5033,exact
+Rajanna-Siricilla,Rudrangi,7240,exact-other-district
+Rajanna-Siricilla,Siricilla,5045,spelling:0.93
+Rajanna-Siricilla,Sirsilla,5045,spelling:0.86
+Rajanna-Siricilla,Thangallapalle,7238,spelling:0.91
+Rajanna-Siricilla,Veernapalle,7241,spelling:0.89
+Rajanna-Siricilla,Vemulawada,5051,exact
+Rajanna-Siricilla,Vemulawada Rural,7239,exact
+Rajanna-Siricilla,Vemulawada_Rural,7239,exact
+Rajanna-Siricilla,Yellareddipeta,5052,spelling:0.96
+Rajanna-Siricilla,Yellareddypeta,5052,spelling:0.96
+Rangareddy,Abdullapurmet,7299,exact
+Rangareddy,Amangal,5207,exact
+Rangareddy,Balapur,7305,exact
+Rangareddy,Chevella,5512,exact
+Rangareddy,Choudergudem,7335,manual
+Rangareddy,Chowdergudem,7335,spelling:0.81
+Rangareddy,Farooqnagar,5221,exact
+Rangareddy,Gandipet,7300,exact
+Rangareddy,Hayathnagar,5517,exact
+Rangareddy,Ibrahimpatnam,5518,exact
+Rangareddy,Kadthal,7225,exact
+Rangareddy,Kandukur,5519,exact
+Rangareddy,Keshampet,5230,spelling:0.94
+Rangareddy,Keshampeta,5230,exact
+Rangareddy,Kondurg,5235,exact
+Rangareddy,Kothur,5238,exact
+Rangareddy,Madgul,5241,exact
+Rangareddy,Maheshwaram,5522,exact
+Rangareddy,Manchal,5523,exact
+Rangareddy,Moinabad,5526,exact
+Rangareddy,Nandigam,7301,spelling:0.94
+Rangareddy,Nandigama,7301,exact
+Rangareddy,Rajendranagar,5533,exact
+Rangareddy,Saroornagar,5534,exact
+Rangareddy,Serilingampally,7302,exact
+Rangareddy,Shabad,5535,exact
+Rangareddy,Shamshabad,5537,exact
+Rangareddy,Shankarpalle,5538,spelling:0.90
+Rangareddy,Talakondapalle,5257,exact
+Rangareddy,Thalakondapally,5257,spelling:0.92
+Rangareddy,Yacharam,5541,exact
+Sangareddy,Ameenapur,7268,spelling:0.93
+Sangareddy,Andhole,5268,exact
+Sangareddy,Chowtakur,,none
+Sangareddy,Gummadidala,7269,exact
+Sangareddy,Hathanoora,5274,spelling:0.93
+Sangareddy,Jharasangam,5276,exact
+Sangareddy,Jinnaram,5277,exact
+Sangareddy,Kalher,5278,exact
+Sangareddy,Kandi,7267,exact
+Sangareddy,Kangti,5279,exact
+Sangareddy,Kohir,5280,exact
+Sangareddy,Kondapur,5282,exact
+Sangareddy,Manoor,5285,exact
+Sangareddy,Mogdampalle,7270,spelling:0.86
+Sangareddy,Munipalli,5289,exact
+Sangareddy,Nagalgidda,7272,exact
+Sangareddy,Narayankhed,5291,exact
+Sangareddy,Naykal,5293,manual
+Sangareddy,Nizampet,,no-boundary
+Sangareddy,Nyalkal,5293,exact
+Sangareddy,Patancheruvu,5295,spelling:0.90
+Sangareddy,Pulkal,5296,exact
+Sangareddy,Raikode,5297,exact
+Sangareddy,Ramachandrapuram,5299,spelling:0.97
+Sangareddy,Ramchandrapuram,5299,exact
+Sangareddy,Sadasivpet,5301,exact
+Sangareddy,Sangareddy,5302,exact
+Sangareddy,Sirgapoor,7271,exact
+Sangareddy,Watpalle,7304,manual
+Sangareddy,Zahirabad,5312,exact
+Siddipet,Akbarpet-Bhoompally,,none
+Siddipet,Akkannapet,7332,exact
+Siddipet,Akkannapeta,7332,spelling:0.94
+Siddipet,Anthakkapeta,7332,manual
+Siddipet,Bejjanki,4996,exact
+Siddipet,Cheriyal,5661,exact
+Siddipet,Chinnakodur,5270,exact
+Siddipet,Dhoolmitta,,none
+Siddipet,Doultabad,5271,exact
+Siddipet,Dubbak,5272,exact
+Siddipet,Gajwel,5273,exact
+Siddipet,Husnabad,5010,exact
+Siddipet,Jagadevpur,5275,spelling:0.95
+Siddipet,Koheda,5022,exact
+Siddipet,Komaravelly,7273,spelling:0.90
+Siddipet,Komuravelli,7273,exact
+Siddipet,Kondapak,5281,exact
+Siddipet,Kukunoorpally,,none
+Siddipet,Maddur,5682,exact
+Siddipet,Markook,7274,exact
+Siddipet,Mirdoddi,5287,exact
+Siddipet,Mulug,5288,exact
+Siddipet,Nanganur,5290,exact
+Siddipet,Narayanraopet,7352,spelling:0.96
+Siddipet,Rayapole,7275,spelling:0.93
+Siddipet,Siddipet (Rural),5306,manual
+Siddipet,Siddipet (Urban),7331,manual
+Siddipet,Siddipet_Rural,5306,manual
+Siddipet,Siddipet_Urban,7331,manual
+Siddipet,Thoguta,5308,exact
+Siddipet,Wargal,5310,exact
+Suryapet,Ananthagiri,7226,exact
+Suryapet,Atmakur_S,5316,spelling:0.93
+Suryapet,Chilkur,5322,exact
+Suryapet,Chinthala Palem,7293,manual
+Suryapet,Chinthalapalem,7293,manual
+Suryapet,Chivvemla,5325,exact
+Suryapet,Garidepalle,5329,spelling:0.90
+Suryapet,Huzur Nagar,5333,exact
+Suryapet,Huzur nagar,5333,exact
+Suryapet,Huzurnagar,5333,exact
+Suryapet,Jajireddigudem,5334,exact
+Suryapet,Kodad,5338,exact
+Suryapet,Maddirala,7291,exact
+Suryapet,Mattampalle,5341,spelling:0.89
+Suryapet,Mellachervu,5342,exact
+Suryapet,Mothey,5344,exact
+Suryapet,Munagala,5346,exact
+Suryapet,Nadigudem,5348,exact
+Suryapet,Nagaram,7290,exact
+Suryapet,Neredcherla,5354,spelling:0.95
+Suryapet,Noothankal,5356,exact
+Suryapet,Palakeedu,7292,exact
+Suryapet,Penpahad,5359,exact
+Suryapet,Suryapet,5364,exact
+Suryapet,Thirumalagiri,5366,exact
+Suryapet,Thungathurthi,5368,exact
+Suryapet,Thungaturthi,5368,exact
+Vikarabad,Bantwaram,5510,exact
+Vikarabad,Basheerabad,5511,exact
+Vikarabad,Bomraspeta,5214,exact
+Vikarabad,Chowdapur,,none
+Vikarabad,Dharur,5513,exact
+Vikarabad,Doma,5514,exact
+Vikarabad,Doulatabad,5220,exact
+Vikarabad,Doulthabad,5220,spelling:0.95
+Vikarabad,Dudyal,,none
+Vikarabad,Kodangal,5232,exact
+Vikarabad,Kotepally,7296,exact
+Vikarabad,Kulkacharla,5521,exact
+Vikarabad,Kulkacherla,5521,spelling:0.90
+Vikarabad,Marpalle,5524,spelling:0.86
+Vikarabad,Mominpet,5527,exact
+Vikarabad,Nawabpet,5528,exact
+Vikarabad,Pargi,5529,exact
+Vikarabad,Peddemul,5530,exact
+Vikarabad,Pudur,5531,exact
+Vikarabad,Tandur,5539,exact
+Vikarabad,Vikarabad,5540,exact
+Vikarabad,Yelal,5542,spelling:0.80
+Wanaparthy,Amarchinta,7281,spelling:0.95
+Wanaparthy,Amarchintha,7281,spelling:0.95
+Wanaparthy,Atmakur,5209,exact
+Wanaparthy,Chinnambavi,7279,exact
+Wanaparthy,Ghanpur,5223,exact
+Wanaparthy,Gopalpeta,5225,exact
+Wanaparthy,Kothakota,5237,exact
+Wanaparthy,Madanapur,7280,exact
+Wanaparthy,Pangal,5252,exact
+Wanaparthy,Pebbair,5253,exact
+Wanaparthy,Peddamandadi,5255,exact
+Wanaparthy,Revally,7278,exact
+Wanaparthy,Revelly,7278,spelling:0.83
+Wanaparthy,Srirangapur,7228,exact
+Wanaparthy,Veepanagandla,5263,spelling:0.96
+Wanaparthy,Veepangandla,5263,exact
+Wanaparthy,Wanaparthy,5266,exact
+Wanaparthy,Yedula,,none
+Warangal,Chennaraopeta,5660,spelling:0.95
+Warangal,Duggondi,5666,exact
+Warangal,Geesugonda,5668,exact
+Warangal,Khanapur,5677,exact
+Warangal,Khilla_Warangal,7230,exact
+Warangal,Nallabelly,5688,exact
+Warangal,Narsampet,5691,exact
+Warangal,Nekkonda,5693,exact
+Warangal,Parvathagiri,5696,exact
+Warangal,Raiparthy,5698,exact
+Warangal,Sangem,5700,exact
+Warangal,Warangal,7231,exact
+Warangal,Wardhannapet,5705,exact
+Warangal (R),Atmakur,5657,manual
+Warangal (R),Chennaraopeta,5660,spelling:0.95
+Warangal (R),Damera,7334,exact-other-district
+Warangal (R),Duggondi,5666,exact
+Warangal (R),Geesugonda,5668,exact
+Warangal (R),Khanapur,5677,exact
+Warangal (R),Nadikuda,7343,exact-other-district
+Warangal (R),Nallabelly,5688,exact
+Warangal (R),Narsampet,5691,exact
+Warangal (R),Nekkonda,5693,exact
+Warangal (R),Parkal,5695,exact-other-district
+Warangal (R),Parvathagiri,5696,exact
+Warangal (R),Raiparthy,5698,exact
+Warangal (R),Sangem,5700,exact
+Warangal (R),Shayampet,5701,exact-other-district
+Warangal (R),Wardhannapet,5705,exact
+Warangal (U),Bheemadevarapalle,4997,manual
+Warangal (U),Dharmasagar,5664,exact-other-district
+Warangal (U),Elkathurthi,5005,exact-other-district
+Warangal (U),Hanamkonda,5673,exact-other-district
+Warangal (U),Hasanparthy,5674,exact-other-district
+Warangal (U),Inole,7251,manual
+Warangal (U),Kamalapur,5016,exact-other-district
+Warangal (U),Khazipet,7229,exact-other-district
+Warangal (U),Khilla Warangal,7230,exact-other-district
+Warangal (U),Velair,7250,exact-other-district
+Warangal (U),Warangal,7231,exact-other-district
+Warangal Rural,Atmakur,5657,manual
+Warangal Rural,Chennaraopeta,5660,spelling:0.95
+Warangal Rural,Damera,7334,exact
+Warangal Rural,Duggondi,5666,exact
+Warangal Rural,Geesugonda,5668,exact
+Warangal Rural,Khanapur,5677,exact
+Warangal Rural,Nadikuda,7343,exact
+Warangal Rural,Nallabelly,5688,exact
+Warangal Rural,Narsampet,5691,exact
+Warangal Rural,Nekkonda,5693,exact
+Warangal Rural,Parkal,5695,exact
+Warangal Rural,Parvathagiri,5696,exact
+Warangal Rural,Raiparthy,5698,exact
+Warangal Rural,Sangem,5700,exact
+Warangal Rural,Shayampet,5701,exact
+Warangal Rural,Wardhannapet,5705,exact
+Warangal Urban,Bheemadevarapalle,4997,manual
+Warangal Urban,Dharmasagar,5664,exact
+Warangal Urban,Elkathurthi,5005,exact
+Warangal Urban,Hanamkonda,5673,exact
+Warangal Urban,Hasanparthy,5674,exact
+Warangal Urban,Inole,7251,manual
+Warangal Urban,Kamalapur,5016,exact
+Warangal Urban,Khazipet,7229,exact
+Warangal Urban,Khilla_Warangal,7230,exact
+Warangal Urban,Velair,7250,exact
+Warangal Urban,Warangal,7231,exact
+Warangal_Rural,Atmakur,5657,manual
+Warangal_Rural,Chennaraopeta,5660,spelling:0.95
+Warangal_Rural,Damera,7334,exact
+Warangal_Rural,Duggondi,5666,exact
+Warangal_Rural,Geesugonda,5668,exact
+Warangal_Rural,Khanapur,5677,exact
+Warangal_Rural,Nallabelly,5688,exact
+Warangal_Rural,Narsampet,5691,exact
+Warangal_Rural,Nekkonda,5693,exact
+Warangal_Rural,Parkal,5695,exact
+Warangal_Rural,Parvathagiri,5696,exact
+Warangal_Rural,Raiparthy,5698,exact
+Warangal_Rural,Sangem,5700,exact
+Warangal_Rural,Shayampet,5701,exact
+Warangal_Rural,Wardhannapet,5705,exact
+Warangal_Urban,Bheemadevarapalle,4997,manual
+Warangal_Urban,Dharmasagar,5664,exact
+Warangal_Urban,Elkathurthi,5005,exact
+Warangal_Urban,Hanamkonda,5673,exact
+Warangal_Urban,Hasanparthy,5674,exact
+Warangal_Urban,Inole,7251,manual
+Warangal_Urban,Kamalapur,5016,exact
+Warangal_Urban,Khazipet,7229,exact
+Warangal_Urban,Khilla_Warangal,7230,exact
+Warangal_Urban,Velair,7250,exact
+Warangal_Urban,Warangal,7231,exact
+Yadadri Bhuvanagiri,Addagudur,7295,spelling:0.94
+Yadadri Bhuvanagiri,Alair,5313,exact
+Yadadri Bhuvanagiri,Atmakur_M,5315,spelling:0.93
+Yadadri Bhuvanagiri,Bhongiri,5317,spelling:0.92
+Yadadri Bhuvanagiri,Bibinagar,5318,exact
+Yadadri Bhuvanagiri,Bommalaramaram,5319,exact
+Yadadri Bhuvanagiri,Choutuppal,5326,exact
+Yadadri Bhuvanagiri,Gundala,5330,manual
+Yadadri Bhuvanagiri,Mootakondur,7294,spelling:0.86
+Yadadri Bhuvanagiri,Mothkur,5345,exact
+Yadadri Bhuvanagiri,Narayanapur,5352,exact
+Yadadri Bhuvanagiri,Pochampalle,5360,spelling:0.84
+Yadadri Bhuvanagiri,Rajapet,5361,exact
+Yadadri Bhuvanagiri,Ramannapeta,5362,exact
+Yadadri Bhuvanagiri,Turkapalle_M,5339,spelling:0.84
+Yadadri Bhuvanagiri,Valigonda,5369,exact
+Yadadri Bhuvanagiri,Yadagirigutta,5371,exact
+Yadadri-Bhongir,Addagudur,7295,spelling:0.94
+Yadadri-Bhongir,Alair,5313,exact
+Yadadri-Bhongir,Athmakur (M),5315,exact
+Yadadri-Bhongir,Atmakur_M,5315,spelling:0.93
+Yadadri-Bhongir,Bhongir,5317,exact
+Yadadri-Bhongir,Bhongiri,5317,spelling:0.92
+Yadadri-Bhongir,Bibinagar,5318,exact
+Yadadri-Bhongir,Bommalaramaram,5319,exact
+Yadadri-Bhongir,Choutuppal,5326,exact
+Yadadri-Bhongir,Gundala,5330,manual
+Yadadri-Bhongir,Mootakondur,7294,spelling:0.86
+Yadadri-Bhongir,Mothkur,5345,exact
+Yadadri-Bhongir,Narayanapur,5352,exact
+Yadadri-Bhongir,Pochampalle,5360,spelling:0.84
+Yadadri-Bhongir,Rajapet,5361,exact
+Yadadri-Bhongir,Ramannapeta,5362,exact
+Yadadri-Bhongir,Turkapalle,5339,spelling:0.89
+Yadadri-Bhongir,Turkapalle_M,5339,spelling:0.84
+Yadadri-Bhongir,Valigonda,5369,exact
+Yadadri-Bhongir,Yadagirigutta,5371,exact

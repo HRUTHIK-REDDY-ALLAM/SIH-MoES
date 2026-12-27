@@ -1,245 +1,217 @@
 """
-Varsha — Crop advisory expert system.
+Varsha: the expert system. Forecast + soil water + crop calendar -> one clear advice.
 
-Deterministic, auditable rules (config/advisory_rules.yaml) turn panchayat
-forecasts into one primary action per crop:
+Rules, thresholds, texts and sources live in config/advisory_rules.yaml; this file
+only decides which rule applies. `decide` works on all mandals at once, for live
+forecasts and for past seasons alike, so every rule can be scored on what really
+happened (`track_record`).
 
-  SOW | WAIT | SWITCH | PROTECT | IRRIGATE | CONSERVE | PREPARE | ALERT | RESOW_ALERT | NORMAL
-
-Inputs per (panchayat, crop, issue date):
-  * panchayat forecast for 7/14/30-day windows (probabilities + rainfall quantiles)
-  * observed onset status of the block (not_yet / provisional / established / false_onset)
-  * soil moisture from the panchayat water balance
-  * crop calendar state (sowing date -> FAO-56 growth stage)
-  * P(seedling survival | sow today) from the analog ensemble + water balance
-  * cost-loss ratio of the crop (sow only if P(failure) < C/L)
-
-Every advisory stores the rule that fired and the numbers behind it
-(`reasoning`), so extension officers can audit and override it.
+A rule never fires on a feeling: `values` returns the numbers behind it, and the
+texts quote them.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import lru_cache
-from pathlib import Path
 
+import numpy as np
 import yaml
 
-from impact.water_balance import crop_params, crop_stage
+from data.paths import CONFIG_DIR
+from impact import sowing, water_balance as wb
 
-CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
 LANGS = ("en", "te", "hi")
+STAGES = ("not_sown", "initial", "development", "mid", "late", "harvested")
 
 
 @lru_cache(maxsize=1)
-def rules_config() -> dict:
+def config() -> dict:
     with open(CONFIG_DIR / "advisory_rules.yaml", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
-def crop_name(crop: str, lang: str) -> str:
-    cp = crop_params()["crops"][crop]
-    if lang == "en":
-        return cp["display_name"].replace(" (Kharif)", "")
-    return cp.get(f"display_name_{lang}", cp["display_name"])
-
-
-def alternative_crop(crop: str, lang: str) -> str:
-    cfg = rules_config()
-    if lang == "en":
-        return cfg["crop_alternatives"][crop][0]
-    return cfg["crop_alternatives_i18n"][lang][crop][0]
-
-
-def format_date(d: date, lang: str) -> str:
-    return f"{d.day} {rules_config()['month_names'][lang][d.month - 1]}"
-
-
-def cost_loss_ratio(crop: str) -> float:
-    fw = rules_config()["decision_framework"]
-    return float(fw["overrides"].get(crop, fw["default_cost_loss_ratio"]))
+RULES = tuple(config()["rules"])
+T = config()["thresholds"]
+NONE = -1
 
 
 @dataclass
-class AdvisoryContext:
-    issue_date: date
-    panchayat: dict
-    crop: str
-    forecast: dict                       # horizon -> {prob_*, rainfall_*}
-    onset_status: str = "not_yet"
-    onset_date: date | None = None
-    current_regime: str = "pre_onset"
-    soil_moisture: float = 0.3
-    confidence: str = "low"
-    sowing_date: date | None = None
-    survival: float | None = None        # P(survival | sow today), None if not computed
-    rain_14d_mm: float | None = None     # observed rain over the last 14 days (block)
-    extras: dict = field(default_factory=dict)
+class State:
+    """What the rules look at, for every mandal on one issue date. Probabilities are 0-1."""
+
+    issue: date
+    dry: np.ndarray                      # [week, mandal]
+    long_dry: np.ndarray                 # [mandal], week 1
+    heavy: np.ndarray                    # [mandal], week 1
+    rain14: np.ndarray                   # [mandal] mm
+    root_zone: dict[str, np.ndarray]     # soil -> [mandal]
+    survival: np.ndarray | None          # [crop x soil, mandal], June and July only
 
 
-def _pct(x) -> int:
-    return int(round(100 * float(x)))
+def state_of(f) -> State:
+    """From a models.forecast.Forecast."""
+    return State(f.issue, f.p["dry"], f.p["long_dry"][0], f.p["heavy"][0], f.rain14, f.root_zone, f.survival)
 
 
-def decide(ctx: AdvisoryContext) -> dict:
-    """Evaluate the rules in priority order. Returns action, rule_id, priority, params, reasoning."""
-    R = rules_config()["rules"]
-    cp = crop_params()["crops"][ctx.crop]
-    win = cp["sowing_window"]
-    f7, f14, f30 = ctx.forecast[7], ctx.forecast[14], ctx.forecast[30]
-    doy = ctx.issue_date.timetuple().tm_yday
-    days_since_sowing = (ctx.issue_date - ctx.sowing_date).days if ctx.sowing_date else -1
-    stage = crop_stage(ctx.crop, days_since_sowing)
-    cl = cost_loss_ratio(ctx.crop)
-    survival_threshold = 1.0 - cl
-    cond_false = min(1.0, f14["prob_false_onset"] / max(f14["prob_onset"], 0.05))
+def _code(rule: str) -> int:
+    return RULES.index(rule)
 
-    reasoning = {
-        "doy": doy,
-        "crop_stage": stage,
-        "onset_status": ctx.onset_status,
-        "current_regime": ctx.current_regime,
-        "soil_moisture": round(ctx.soil_moisture, 2),
-        "prob_onset_7d": round(f7["prob_onset"], 2),
-        "prob_false_onset_14d": round(f14["prob_false_onset"], 2),
-        "false_onset_given_onset_14d": round(cond_false, 2),
-        "prob_dry_spell_7d_7d": round(f7["prob_dry_spell_7d"], 2),
-        "prob_dry_spell_7d_14d": round(f14["prob_dry_spell_7d"], 2),
-        "prob_dry_spell_14d_14d": round(f14["prob_dry_spell_14d"], 2),
-        "prob_heavy_rain_7d": round(f7["prob_heavy_rain"], 2),
-        "prob_very_heavy_rain_7d": round(f7["prob_very_heavy_rain"], 2),
-        "rain_median_7d": round(f7["rainfall_median"], 1),
-        "rain_last_14d_mm": None if ctx.rain_14d_mm is None else round(ctx.rain_14d_mm, 1),
-        "seedling_survival": None if ctx.survival is None else round(ctx.survival, 2),
-        "survival_threshold": round(survival_threshold, 2),
-        "cost_loss_ratio": cl,
-        "sowing_window_doy": [win["earliest_doy"], win["latest_doy"]],
-    }
-    params = {
-        "wait_days": R["sow_wait"]["wait_days"],
-        "survival": _pct(ctx.survival or 0.0),
-        "p_false": _pct(cond_false),
-        "p_onset": _pct(f7["prob_onset"]),
-        "p_dry": _pct(f7["prob_dry_spell_7d"]),
-        "p_dry_2w": _pct(f14["prob_dry_spell_7d"]),
-        "p_dry14": _pct(f14["prob_dry_spell_14d"]),
-        "p_heavy": _pct(f7["prob_heavy_rain"]),
-        "p_vheavy": _pct(f7["prob_very_heavy_rain"]),
-        "rain_7d": int(round(f7["rainfall_median"])),
-        "days_ahead": 7,
-    }
 
-    def out(rule_id: str, **extra):
-        rule = R[rule_id]
-        params.update(extra)
-        return {"rule_id": rule_id, "action": rule["action"], "priority": rule["priority"],
-                "crop_stage": stage, "params": params, "reasoning": reasoning}
+def late_crops(crop: str, issue: date) -> list[str]:
+    """Crops that can still be sown when the planned one no longer can."""
+    c = config()["late_crops"]
+    options = (c["until_jul_31"] if issue <= date(issue.year, 7, 31) else
+               c["until_aug_20"] if issue <= date(issue.year, 8, 20) else [])
+    return [x for x in options if x != crop]
 
-    # 1. Very heavy rain overrides everything
-    if f7["prob_very_heavy_rain"] >= R["very_heavy_alert"]["very_heavy_rain_probability_7d_min"]:
-        return out("very_heavy_alert")
 
-    if stage == "not_sown":
-        # 2. Window closed, or onset hopelessly late
-        if doy > win["latest_doy"] + R["switch_crop"]["days_after_latest_sowing"]:
-            return out("switch_crop")
-        if (doy >= R["switch_crop"]["late_onset_doy"] and ctx.onset_status in ("not_yet", "false_onset")
-                and f14["prob_onset"] <= R["switch_crop"]["onset_probability_14d_max"]):
-            return out("switch_crop")
-        # 3. Too early
-        if doy < win["earliest_doy"] - R["pre_season"]["days_before_earliest_sowing"]:
-            start = date(ctx.issue_date.year, 1, 1) + timedelta(days=win["earliest_doy"] - 1)
-            return out("pre_season", window_start=start)
-        # 4. Sow / wait decision
-        onset_signal = (ctx.onset_status in ("provisional", "established")
-                        or f7["prob_onset"] >= R["sow_go"]["onset_probability_7d_min"])
-        if onset_signal:
-            ok_survival = ctx.survival is not None and ctx.survival >= survival_threshold
-            ok_soil = ctx.soil_moisture >= R["sow_go"]["min_soil_moisture"]
-            ok_false = cond_false <= R["sow_go"].get("false_onset_given_onset_max", 0.75)
-            ok_rain = ctx.rain_14d_mm is None or ctx.rain_14d_mm >= R["sow_go"].get("min_rain_last_14d_mm", 0)
-            reasoning["checks"] = {"survival_ok": ok_survival, "soil_ok": ok_soil, "false_onset_ok": ok_false,
-                                   "enough_rain_ok": ok_rain}
-            if ok_survival and ok_soil and ok_false and ok_rain:
-                return out("sow_go")
-            return out("sow_wait")
-        return out("await_onset")
+def decide(s: State, crop: str, soil: str, stage: str) -> tuple[np.ndarray, np.ndarray]:
+    """(main, extra) rule codes for every mandal; NONE where there is no extra advice."""
+    M = len(s.rain14)
+    main = np.full(M, _code("crop_ok"))
+    dry = (s.dry[0] >= T["dry"]) | (s.long_dry >= T["long_dry"])
+    heavy = s.heavy >= T["heavy"]
+    d = s.issue
+    first, last = wb.sowing_window(crop, d.year)
 
     if stage == "harvested":
-        return out("normal")
-    # 5. Standing crop
-    if stage in R["resow_alert"]["stages"] and f14["prob_dry_spell_14d"] >= R["resow_alert"]["dry_spell_probability_14d_min"]:
-        return out("resow_alert")
-    if stage in R["protect"]["stages"] and f7["prob_dry_spell_7d"] >= R["protect"]["dry_spell_probability_7d_min"]:
-        return out("protect")
-    if (stage in R["irrigate"]["stages"] and ctx.soil_moisture <= R["irrigate"]["max_soil_moisture"]
-            and f7["prob_dry_spell_7d"] >= R["irrigate"]["dry_spell_probability_7d_min"]):
-        return out("irrigate")
-    if f7["prob_heavy_rain"] >= R["heavy_prepare"]["heavy_rain_probability_7d_min"]:
-        return out("heavy_prepare")
-    bc = R["break_conserve"]
-    dry_anom = f14["prob_dry_spell_7d"] - f14.get("clim_prob_dry_spell_7d", 0.0)
-    reasoning["dry_spell_14d_window_vs_climatology"] = round(dry_anom, 2)
-    if (ctx.current_regime == "active" and f14["prob_dry_spell_7d"] >= bc["dry_spell_probability_14d_min"]
-            and dry_anom >= bc.get("anomaly_vs_climatology_min", 0.0)):
-        days_ahead = 7 if f7["prob_dry_spell_7d"] >= 0.5 else 14
-        return out("break_conserve", days_ahead=days_ahead)
-    return out("normal")
+        return np.full(M, _code("harvested")), np.full(M, NONE)
+
+    if stage == "not_sown":
+        extra = np.where(heavy, _code("heavy_rain"), NONE)
+        if d < date(d.year, 5, 15) or d > date(d.year, 10, 15):
+            return np.full(M, _code("off_season")), extra
+        if d < first:
+            return np.full(M, _code("prepare")), extra
+        if d > last:
+            rule = "switch_crop" if late_crops(crop, d) else "wait_rabi"
+            return np.full(M, _code(rule)), extra
+        if crop not in wb.RAINFED:                                              # paddy: water decides, not rain alone
+            return np.where(dry, _code("paddy_wait"), _code("paddy_go")), extra
+        need = wb.crop_params()["soils"][soil]["sowing_rain_mm"]
+        alive = s.survival[sowing.COMBOS.index((crop, soil))]
+        risky = "last_days" if (last - d).days <= T["last_days"] else "wait_dry"
+        main = np.where(s.rain14 < need, _code("wait_rain"),
+                        np.where(alive >= sowing.SOW_AT, _code("sow_now"), _code(risky)))
+        return main, extra
+
+    if stage == "late":
+        main = np.where(s.dry[0] >= T["harvest_dry"], _code("harvest_dry"), main)
+        main = np.where(heavy, _code("harvest_rain"), main)
+    elif crop not in wb.RAINFED:
+        main = np.where(dry, _code("paddy_dry"), main)
+    elif stage == "initial":
+        main = np.where(dry, _code("seedling_dry"), main)
+    else:
+        thirsty = s.root_zone[soil] < T["dry_soil"]
+        main = np.where(dry, np.where(thirsty, _code("crop_irrigate"), _code("crop_conserve")), main)
+    if stage != "late":
+        main = np.where(heavy & ~dry, _code("heavy_rain"), main)
+    later = (s.dry[1] >= T["dry"]) & ~dry & (stage != "late")
+    extra = np.where(heavy & dry & (stage != "late"), _code("heavy_rain"), np.where(later, _code("dry_later"), NONE))
+    return main, extra
 
 
-def render(decision: dict, ctx: AdvisoryContext, lang: str) -> tuple[str, str]:
-    """Localised full message and SMS text."""
-    cfg = rules_config()
-    p = dict(decision["params"])
-    p["crop"] = crop_name(ctx.crop, lang)
-    p["alternative_crop"] = alternative_crop(ctx.crop, lang)
-    if isinstance(p.get("window_start"), date):
-        p["window_start"] = format_date(p["window_start"], lang)
-    p["confidence"] = cfg["confidence_words"].get(ctx.confidence, cfg["confidence_words"]["low"])[lang]
-    p["panchayat"] = ctx.panchayat.get("name", "")
-    p["action_word"] = cfg["action_words"][decision["action"]][lang]
-    body = cfg["messages"][decision["rule_id"]][lang].format(**p)
-    outlook = cfg["outlook"][lang].format(**p)
-    sms = cfg["sms"][lang].format(**p)
-    return f"{body} {outlook}", sms
+# --- Texts ----------------------------------------------------------------------------------
+
+def format_day(d: date, lang: str) -> str:
+    return f"{d.day} {config()['months'][lang][d.month - 1]}"
 
 
-def advise(ctx: AdvisoryContext) -> dict:
-    """Full advisory record (all languages) for one panchayat and crop."""
-    d = decide(ctx)
-    rec = {
-        "panchayat_id": ctx.panchayat["id"],
-        "issue_date": ctx.issue_date,
-        "valid_until": ctx.issue_date + timedelta(days=6),
-        "crop": ctx.crop,
-        "crop_stage": d["crop_stage"],
-        "sowing_date": ctx.sowing_date,
-        "action": d["action"],
-        "rule_id": d["rule_id"],
-        "priority": d["priority"],
-        "reasoning": d["reasoning"],
-        "seedling_survival_prob": None if ctx.survival is None else round(float(ctx.survival), 3),
-        "soil_moisture": round(float(ctx.soil_moisture), 3),
-        "confidence_level": ctx.confidence,
-        "action_detail": cfg_action_word(d["action"]),
-    }
-    for lang in LANGS:
-        msg, sms = render(d, ctx, lang)
-        rec[f"message_{lang}"] = msg
-        rec[f"sms_{lang}"] = sms
-    return rec
+def crop_name(crop: str, lang: str) -> str:
+    c = wb.crop_params()["crops"].get(crop)
+    name = c["name"][lang] if c else config()["crop_names"][crop][lang]
+    return name.lower() if lang == "en" else name
 
 
-def cfg_action_word(action: str) -> str:
-    return rules_config()["action_words"][action]["en"]
+def values(crop: str, soil: str, issue: date, numbers: dict, lang: str) -> dict:
+    """
+    Everything a text may quote. `numbers` holds this mandal's own figures (whole percent or mm):
+    p_dry1 p_dry2 u_dry2 p_heavy1 u_heavy1 rain14 survival spell soil_water false_rate usual_onset (a date)
+    """
+    first, last = wb.sowing_window(crop, issue.year)
+    if issue > date(issue.year, 10, 15):
+        first, last = wb.sowing_window(crop, issue.year + 1)
+    # The name of an alternative crop never starts a sentence, so lower case is right in English.
+    alternatives = ", ".join(crop_name(x, lang) for x in late_crops(crop, max(issue, last)))
+    out = {**numbers, "crop": crop_name(crop, lang), "start": format_day(first, lang), "end": format_day(last, lang),
+           "need": wb.crop_params()["soils"][soil]["sowing_rain_mm"], "alternatives": alternatives}
+    if isinstance(out.get("usual_onset"), date):
+        out["usual_onset"] = format_day(out["usual_onset"], lang)
+    return out
 
 
-def needs_survival(crop: str, issue_date: date, sowing_date: date | None) -> bool:
-    """Survival is only needed for unsown crops inside the sowing window."""
-    if sowing_date is not None:
-        return False
-    win = crop_params()["crops"][crop]["sowing_window"]
-    doy = issue_date.timetuple().tm_yday
-    return win["earliest_doy"] - 3 <= doy <= win["latest_doy"]
+def render(rule: str, v: dict, lang: str) -> dict:
+    """{title, text, do} in one language, with the numbers filled in."""
+    r = config()["rules"][rule]
+
+    def fill(t: dict) -> str:
+        s = t[lang].format_map(v)
+        return s[:1].upper() + s[1:]
+
+    return {"rule": rule, "level": r["level"], "title": fill(r["title"]), "text": fill(r["text"]), "do": [fill(x) for x in r["do"]]}
+
+
+# --- Did the advice come true? -----------------------------------------------------------------
+
+def applies(rule: str, crop: str, stage: str) -> bool:
+    """Could this rule be given for this crop and stage at all?"""
+    rainfed, growing = crop in wb.RAINFED, stage in ("initial", "development", "mid")
+    return {
+        "wait_rain": rainfed and stage == "not_sown", "wait_dry": rainfed and stage == "not_sown",
+        "last_days": rainfed and stage == "not_sown", "sow_now": rainfed and stage == "not_sown",
+        "paddy_go": not rainfed and stage == "not_sown", "paddy_wait": not rainfed and stage == "not_sown",
+        "seedling_dry": rainfed and stage == "initial", "crop_irrigate": rainfed and stage in ("development", "mid"),
+        "crop_conserve": rainfed and stage in ("development", "mid"), "paddy_dry": not rainfed and growing,
+        "heavy_rain": growing or stage == "not_sown", "harvest_rain": stage == "late", "harvest_dry": stage == "late",
+        "crop_ok": growing or stage == "late", "dry_later": growing,
+    }.get(rule, False)
+
+
+def track_record(states: list[State], seen: list[dict]) -> dict:
+    """
+    Score each rule on past issue dates.
+
+    seen  per issue date: dry [week, mandal], heavy [week, mandal] (0/1, NaN unknown),
+          alive [crop x soil, mandal] or None, soil [mandal] "heavy"/"light" (each mandal on its own main soil)
+    Returns {rule: {given, right, usual}}: how often it was given, how often it was right, and how often
+    the same thing happened on every date, crop and stage for which the rule exists.
+    """
+    n = dict.fromkeys(RULES, 0)
+    hit, base, base_n = (dict.fromkeys(RULES, 0.0) for _ in range(3))
+    for s, o in zip(states, seen):
+        month = s.issue.month
+        for crop in wb.CROPS:
+            for stage in STAGES[:-1]:
+                first, last = wb.sowing_window(crop, s.issue.year)
+                stages = wb.crop_params()["crops"][crop]["stages"]
+                ends = np.cumsum(list(stages.values()))
+                lo, hi = ({"not_sown": (0, 0)} | {k: (int(e - v), int(e)) for (k, v), e in zip(stages.items(), ends)})[stage]
+                if stage == "not_sown":
+                    if not first <= s.issue <= last:
+                        continue
+                elif not first + timedelta(days=lo) <= s.issue <= last + timedelta(days=hi) or month > 10:
+                    continue                                                       # no field is at this stage on this date
+                main, extra = (np.empty_like(o["soil_code"]) for _ in range(2))
+                for code, soil in enumerate(wb.SOILS):
+                    m, e = decide(s, crop, soil, stage)
+                    k = o["soil_code"] == code
+                    main[k], extra[k] = m[k], e[k]
+                calm = 1 - np.maximum(o["dry"][0], o["heavy"][0])
+                truth = {"dry1": o["dry"][0], "dry2": o["dry"][1], "heavy1": o["heavy"][0], "calm": calm}
+                if stage == "not_sown" and crop in wb.RAINFED and o["alive"] is not None:
+                    j = [sowing.COMBOS.index((crop, soil)) for soil in wb.SOILS]
+                    alive = np.where(o["soil_code"] == 0, o["alive"][j[0]], o["alive"][j[1]])
+                    truth.update(alive=alive, lost=1 - alive)
+                for r in RULES:
+                    y = truth.get(config()["rules"][r].get("check"))
+                    if y is None or not applies(r, crop, stage):
+                        continue
+                    k, ok = (main == _code(r)) | (extra == _code(r)), np.isfinite(y)
+                    n[r] += int((k & ok).sum())
+                    hit[r] += float(y[k & ok].sum())
+                    base[r] += float(y[ok].sum())
+                    base_n[r] += int(ok.sum())
+    return {r: {"given": n[r], "right": round(hit[r] / n[r], 3), "usual": round(base[r] / base_n[r], 3)} for r in RULES if n[r] >= 300}

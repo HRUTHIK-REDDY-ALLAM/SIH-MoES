@@ -1,0 +1,13 @@
+{
+ "season": "June to September 2018",
+ "gauges": 361,
+ "mandal": {
+  "weekly_error_mm": 11.5,
+  "weekly_correlation": 0.9
+ },
+ "village": {
+  "weekly_error_mm": 10.1,
+  "weekly_correlation": 0.92
+ },
+ "gauges_improved_share": 0.67
+}

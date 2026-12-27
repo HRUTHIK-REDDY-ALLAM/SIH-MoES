@@ -1,161 +1,72 @@
 # =============================================================================
-# Varsha — Crop Parameters (FAO-56 Style)
-# Crop coefficients, growth stages, and sowing windows for pilot crops
-# Source: FAO Irrigation & Drainage Paper 56, ICAR-CRIDA guidelines
+# Varsha: crops, sowing windows and soil water.
+#
+# Crops      the six monsoon crops with the largest area in the Commissioner of
+#            Agriculture's mandal-wise tables (Kharif 2017-18 and 2018-19)
+# Windows    ICAR-CRIDA District Agriculture Contingency Plans (Karimnagar, Khammam,
+#            Nalgonda, Mahabubnagar) and PJTSAU sowing advice (cotton to 20 July,
+#            maize and red gram to 15 July, soybean to the first week of July)
+# Water use  FAO Irrigation and Drainage Paper 56, Tables 11 (stages), 12 (Kc), 22 (p)
+# Sowing     PJTSAU: rainfed sowing only after 50-60 mm of rain on light soils and
+# rain       60-75 mm on heavy soils
 # =============================================================================
 
 crops:
   cotton:
-    display_name: "Cotton"
-    display_name_te: "పత్తి"
-    display_name_hi: "कपास"
-    variety: "Bt Cotton (Bunny, Mallika)"
-    sowing_window:
-      earliest_doy: 152       # June 1
-      optimal_doy: 166        # June 15
-      latest_doy: 196         # July 15
-    growth_stages:
-      initial:
-        duration_days: 30
-        kc: 0.35
-        critical_dry_spell_days: 5   # Seedling very sensitive
-      development:
-        duration_days: 50
-        kc: 0.75
-      mid_season:
-        duration_days: 55
-        kc: 1.15
-      late_season:
-        duration_days: 45
-        kc: 0.60
-    soil:
-      root_depth_max_m: 1.3
-      depletion_fraction: 0.65     # p (RAW/TAW)
-    economics:
-      seed_cost_per_ha: 5000       # INR
-      total_cost_per_ha: 45000
-      expected_yield_kg_per_ha: 2000
-      msp_per_kg: 63.0             # 2023-24 MSP
-
+    name: {en: "Cotton", te: "పత్తి", hi: "कपास"}
+    window: {start: [6, 8], end: [7, 20]}
+    stages: {initial: 30, development: 50, mid: 60, late: 45}        # days
+    kc: {initial: 0.35, mid: 1.15, late: 0.60}
+    depletion: 0.65
+    rainfed: true
+  redgram:
+    name: {en: "Red gram", te: "కంది", hi: "अरहर (तूर)"}
+    window: {start: [6, 10], end: [7, 15]}
+    stages: {initial: 30, development: 55, mid: 50, late: 35}
+    kc: {initial: 0.40, mid: 1.15, late: 0.55}
+    depletion: 0.50
+    rainfed: true
+  maize:
+    name: {en: "Maize", te: "మొక్కజొన్న", hi: "मक्का"}
+    window: {start: [6, 10], end: [7, 15]}
+    stages: {initial: 20, development: 35, mid: 40, late: 25}
+    kc: {initial: 0.30, mid: 1.20, late: 0.60}
+    depletion: 0.55
+    rainfed: true
   soybean:
-    display_name: "Soybean"
-    display_name_te: "సోయాబీన్"
-    display_name_hi: "सोयाबीन"
-    variety: "JS 335, JS 9560"
-    sowing_window:
-      earliest_doy: 166        # June 15
-      optimal_doy: 176         # June 25
-      latest_doy: 196          # July 15
-    growth_stages:
-      initial:
-        duration_days: 20
-        kc: 0.40
-        critical_dry_spell_days: 4
-      development:
-        duration_days: 30
-        kc: 0.80
-      mid_season:
-        duration_days: 40
-        kc: 1.15
-      late_season:
-        duration_days: 20
-        kc: 0.50
-    soil:
-      root_depth_max_m: 0.9
-      depletion_fraction: 0.50
-    economics:
-      seed_cost_per_ha: 4500
-      total_cost_per_ha: 35000
-      expected_yield_kg_per_ha: 1800
-      msp_per_kg: 44.0
-
-  groundnut:
-    display_name: "Groundnut"
-    display_name_te: "వేరుశెనగ"
-    display_name_hi: "मूंगफली"
-    variety: "TMV 2, K-6"
-    sowing_window:
-      earliest_doy: 166        # June 15
-      optimal_doy: 176         # June 25
-      latest_doy: 196          # July 15
-    growth_stages:
-      initial:
-        duration_days: 25
-        kc: 0.40
-        critical_dry_spell_days: 5
-      development:
-        duration_days: 35
-        kc: 0.75
-      mid_season:
-        duration_days: 35
-        kc: 1.05
-      late_season:
-        duration_days: 25
-        kc: 0.55
-    soil:
-      root_depth_max_m: 0.7
-      depletion_fraction: 0.50
-    economics:
-      seed_cost_per_ha: 8000
-      total_cost_per_ha: 40000
-      expected_yield_kg_per_ha: 1500
-      msp_per_kg: 59.0
-
+    name: {en: "Soybean", te: "సోయాబీన్", hi: "सोयाबीन"}
+    window: {start: [6, 12], end: [7, 7]}
+    stages: {initial: 20, development: 25, mid: 40, late: 15}
+    kc: {initial: 0.40, mid: 1.15, late: 0.50}
+    depletion: 0.50
+    rainfed: true
+  greengram:
+    name: {en: "Green gram", te: "పెసర", hi: "मूंग"}
+    window: {start: [6, 8], end: [7, 5]}
+    stages: {initial: 20, development: 20, mid: 20, late: 10}
+    kc: {initial: 0.40, mid: 1.05, late: 0.60}
+    depletion: 0.45
+    rainfed: true
   paddy:
-    display_name: "Paddy (Kharif)"
-    display_name_te: "వరి"
-    display_name_hi: "धान"
-    variety: "BPT 5204 (Samba Mahsuri), MTU 1010"
-    sowing_window:
-      earliest_doy: 152        # June 1
-      optimal_doy: 172         # June 21
-      latest_doy: 210          # July 29
-    growth_stages:
-      initial:
-        duration_days: 30
-        kc: 1.05               # Paddy needs standing water
-        critical_dry_spell_days: 3
-      development:
-        duration_days: 30
-        kc: 1.20
-      mid_season:
-        duration_days: 40
-        kc: 1.20
-      late_season:
-        duration_days: 30
-        kc: 0.90
-    soil:
-      root_depth_max_m: 0.6
-      depletion_fraction: 0.20     # Very sensitive to stress
-    economics:
-      seed_cost_per_ha: 3000
-      total_cost_per_ha: 55000
-      expected_yield_kg_per_ha: 4500
-      msp_per_kg: 22.0
+    name: {en: "Paddy", te: "వరి", hi: "धान"}
+    window: {start: [6, 10], end: [7, 31]}                          # nursery sowing or direct seeding
+    stages: {initial: 30, development: 30, mid: 45, late: 25}
+    kc: {initial: 1.05, mid: 1.20, late: 0.90}
+    depletion: 0.20
+    rainfed: false                                                   # needs assured water, so rain alone never decides
 
-# --- Soil defaults for pilot region (can override per block) ---
-soil_defaults:
-  field_capacity: 0.30        # Volumetric water content (m³/m³)
-  wilting_point: 0.15
-  soil_depth_m: 1.0
-  runoff_coefficient: 0.25    # Simple runoff fraction (CN-based upgrade later)
-  # Telangana: predominantly red soils (Alfisols) and black cotton soils (Vertisols)
-  predominant_type: "red_sandy_loam"
+soils:                              # typical values from FAO-56 Table 19
+  light: {fc: 0.23, wp: 0.11, sowing_rain_mm: 55, name: {en: "Red or sandy (light)", te: "ఎర్ర / ఇసుక నేల (తేలిక)", hi: "लाल या रेतीली (हल्की)"}}
+  heavy: {fc: 0.38, wp: 0.21, sowing_rain_mm: 70, name: {en: "Black (heavy)", te: "నల్లరేగడి (బరువు)", hi: "काली (भारी)"}}
 
-# --- Reference ET (Hargreaves or from ERA5) ---
-eto:
-  method: "hargreaves"        # or "era5_direct"
-  # Fallback monthly ET0 (mm/day) for Telangana from historical average
-  monthly_defaults:
-    1: 3.5
-    2: 4.5
-    3: 6.0
-    4: 7.0
-    5: 7.5
-    6: 5.5    # Monsoon onset reduces ET
-    7: 4.5
-    8: 4.5
-    9: 4.5
-    10: 4.5
-    11: 3.8
-    12: 3.2
+sowing_rain_days: 14                # the sowing rain must have fallen in the last two weeks
+sow_at_survival: 0.75               # advise sowing only when the seedlings' survival chance is at least this
+
+seedling:                           # a seedling is lost after too many days of severe water stress
+  root_depth_m: 0.30
+  evaporation_kc: 0.25              # added to the crop's initial Kc while most of the soil is bare
+  stress_ks: 0.40                   # severe stress when the FAO-56 stress coefficient falls below this ...
+  stress_days: 5                    # ... for more than this many days. From a full soil that takes about 17 dry
+                                    # days on light and 21 on heavy soil. ICAR-CRIDA plans link 15 to 20 dry
+                                    # days after sowing with poor crop stand
+  runoff_share: 0.25                # share of rain above 5 mm a day that runs off

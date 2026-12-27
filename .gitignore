@@ -1,57 +1,47 @@
-# Dependencies
-node_modules/
-__pycache__/
-*.pyc
-*.pyo
-.pytest_cache/
-*.egg-info/
-dist/
-build/
+# Settings and secrets
+.env
+.env.*
+!.env.example
+*.pem
+config/dlt_templates.yaml
+.vercel/
+.claude/
 
-# Data (large files) and generated artifacts
+# Downloads, databases and forecasts made on this computer
 data/cache/
-data/processed/
-data/mock_messages/
+data/runtime/
 data/*.db
 data/*.db-shm
 data/*.db-wal
-artifacts/
+*.joblib
 *.nc
 *.grib2
-*.tif
-*.geotiff
+logs/
+*.log
 
-# Keep sample data
-!data/sample/
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Environment
-.env
-*.env.local
+# Website
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+# Written by "next dev" for coding assistants
+frontend/AGENTS.md
+frontend/CLAUDE.md
 
-# IDE
+# Editors and systems
 .vscode/
 .idea/
 *.swp
-*.swo
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Docker
 docker-compose.override.yml
-
-# Notebooks checkpoints
-.ipynb_checkpoints/
-
-# Frontend build
-frontend/.next/
-frontend/out/
-
-# Logs
-*.log
-logs/
-
-# Coverage
-htmlcov/
-.coverage
