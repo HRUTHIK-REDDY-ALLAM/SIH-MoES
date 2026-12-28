@@ -42,9 +42,6 @@ jobs:
     if: vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -63,5 +60,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/out
+
+  # A job of its own: right after the upload GitHub may not find the package yet
+  pages-online:
+    needs: pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
