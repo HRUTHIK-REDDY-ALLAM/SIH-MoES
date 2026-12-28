@@ -105,8 +105,11 @@ python -m uvicorn backend.main:app --port 8000
   ```
 
 - **Health:** `/api/config` for the host's health check, `/api/health` for monitoring. API documentation: `/api/docs`.
-- **Free public copy:** `.github/workflows/pages.yml` publishes the website with a daily forecast on GitHub Pages,
-  without messages and officer console. It is off until the variable `PAGES_ENABLED` is `true`.
+- **Where to host:** any computer or cloud server with Docker, best in India. The Telangana portal did not answer when we
+  tested from abroad; Varsha then takes the latest weeks from the IMD grid and says so on its data status page.
+- **Free public copy**, without messages and officer console: connect the repository to Vercel, `vercel.json` does the
+  rest. Every push to `main` publishes a new copy. `.github/workflows/public-copy.yml` explains how to get a new forecast
+  twice a day, and how to use GitHub Pages instead.
 
 ## Tests
 

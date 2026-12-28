@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { remember, useQuery, useRemembered, useSavedCopy } from "@/app/lib/data";
-import { dayText, Go, LANGS, say, setLang, TEXT, useDocument, useForecast, useSite } from "@/app/lib/site";
+import { daysBetween } from "@/app/lib/advice";
+import { remember, useData, useQuery, useRemembered, useSavedCopy } from "@/app/lib/data";
+import { dayText, Go, LANGS, say, setLang, TEXT, todayIST, useDocument, useForecast, useSite } from "@/app/lib/site";
 import { Choice, Dialog } from "./Basics";
 import { Icon, Logo } from "./Icons";
 import { PlaceSearch, useOpenPlace } from "./Place";
@@ -98,6 +99,24 @@ function SavedNotice() {
   );
 }
 
+const FRESH_DAYS = 3; // the same limit as in /api/health
+
+/** No new forecast for days: the daily run fails, or this is a copy that nobody renews. */
+function OldNotice() {
+  const { t, on } = useSite();
+  const latest = useData("/data/latest.json");
+  const n = latest.data ? daysBetween(latest.data.issue, todayIST()) : 0;
+  if (on || n <= FRESH_DAYS) return null;
+  return (
+    <div className="past" role="status">
+      <div className="wrap">
+        <Icon name="clock" />
+        <span>{say(t.old, { n, date: dayText(t, latest.data.issue, true) })}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function Header() {
   useDocument();
   const { t } = useSite();
@@ -152,6 +171,7 @@ export default function Header() {
         </div>
       </nav>
       <PastNotice />
+      <OldNotice />
       <SavedNotice />
       <LanguageDialog open={dialog === "language"} onClose={() => setDialog(null)} />
       <LookDialog open={dialog === "look"} onClose={() => setDialog(null)} />

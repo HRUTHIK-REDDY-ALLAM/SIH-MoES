@@ -26,6 +26,7 @@ const en = {
     soon: "The first forecast is being made", soonText: "This takes a few minutes. The page refreshes by itself.",
   },
   saved: "No connection. You are reading the copy saved on this device.",
+  old: "This forecast is {n} days old. It was made on {date} and does not know the weather since then.",
   past: {
     text: "You are looking at the forecast of {date}. It was made with only what was known on that day.",
     back: "Back to today's forecast", open: "See the forecast of {date}", others: "See the forecast on days of the last monsoon",

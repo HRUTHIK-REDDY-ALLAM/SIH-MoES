@@ -146,7 +146,8 @@ holds officers, subscribers, reviews, the message log, rain reports and feedback
 | One weather model is late or down | The blend made for that case is used; the data status page says so |
 | Both are down | In the monsoon the trees alone; in the dry season the last forecast stays online |
 | Rain or drivers cannot be updated | The last known values are used and their dates are shown |
-| The daily run stops half way | Files are replaced one by one and only when complete; `/api/health` reports a forecast older than three days |
+| The daily run stops half way | Files are replaced one by one and only when complete |
+| No new forecast for more than three days | A bar on every page says how old the forecast is; `/api/health` reports an error |
 | The reader is offline | The pages and the forecast opened last stay readable |
 
 **Security.** No default account. Passwords are hashed with scrypt, sessions last 12 hours and only a hash of the cookie
@@ -156,8 +157,9 @@ The limits are kept in memory, so run one server process.
 
 ## Website
 
-Next.js, exported as plain files, so the same site works behind the server, on GitHub Pages or on a computer without
-internet. Maps and charts are drawn as SVG without a map service. Texts are in `frontend/app/text` in English, Telugu and
+Next.js, exported as plain files, so the same site works behind the server, on a free static host or on a computer
+without internet. `deploy/static.sh` makes such a copy with a new forecast; `vercel.json` and
+`.github/workflows/public-copy.yml` use it. Maps and charts are drawn as SVG without a map service. Texts are in `frontend/app/text` in English, Telugu and
 Hindi. The rules are applied in the browser as well as on the server; `tests/test_parity.py` checks that both give the
 same words.
 

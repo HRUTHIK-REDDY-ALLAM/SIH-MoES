@@ -1,9 +1,11 @@
 """Promises of the README that can be checked by reading the code."""
 
+import json
 import re
 import subprocess
 import sys
 
+from backend.main import CSP
 from data.paths import ROOT
 
 CODE = [p for d in ("backend", "data", "impact", "models", "scripts") for p in (ROOT / d).rglob("*.py")]
@@ -41,3 +43,8 @@ def test_the_data_check_needs_no_extra_packages():
             "import scripts.prove_data, scripts.build_crops, scripts.check_villages")
     r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr[-500:]
+
+
+def test_a_copy_without_server_sends_the_same_security_rules():
+    first = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))["headers"][0]
+    assert first["source"] == "/(.*)" and {"key": "Content-Security-Policy", "value": CSP} in first["headers"]
