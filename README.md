@@ -6,6 +6,9 @@ Monsoon outlook and crop advice for every mandal and village of Telangana, one t
 statement 26086: *Hyperlocal Monsoon Onset & Break Prediction System (Block/Village Scale)*, Ministry of Earth
 Sciences / NCMRWF. This is a prototype, not an official website of the Government of India.
 
+**Open the website: https://hruthik-reddy-allam.github.io/SIH-MoES/** It gets a new forecast twice a day. Messages,
+feedback and the officer console need the full server (see [Run it](#run-it)).
+
 ![Home page with the forecast of 2 July 2026](docs/home.jpg)
 
 ## What it does
@@ -108,9 +111,10 @@ python -m uvicorn backend.main:app --port 8000
 - **Health:** `/api/config` for the host's health check, `/api/health` for monitoring. API documentation: `/api/docs`.
 - **Where to host:** any computer or cloud server with Docker, best in India. The Telangana portal did not answer when we
   tested from abroad; Varsha then takes the latest weeks from the IMD grid and says so on its data status page.
-- **Free public copy**, without messages and officer console: connect the repository to Vercel, `vercel.json` does the
-  rest. Every push to `main` publishes a new copy. `.github/workflows/public-copy.yml` explains how to get a new forecast
-  twice a day, and how to use GitHub Pages instead.
+- **Free public copy**, without messages and officer console: `.github/workflows/public-copy.yml` publishes the website
+  with a new forecast on GitHub Pages, twice a day and at every push to `main`. In a copy of this repository choose
+  "GitHub Actions" under Settings, Pages, and set the variable `PAGES_ENABLED` to `true`. Vercel works too, with
+  `vercel.json`.
 
 ## Tests
 
