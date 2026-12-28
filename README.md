@@ -49,7 +49,7 @@ and compares it with the files in this repository, value by value.
 5. A hidden Markov model for active and break phases, a FAO-56 soil water balance, and an expert system whose rules
    are in `config/advisory_rules.yaml`. Event definitions are in `config/event_thresholds.yaml`.
 
-Website, messages and API all read the same published files.
+Website, messages and API all read the same published files. [ARCHITECTURE.md](ARCHITECTURE.md) explains each step.
 
 ## How good it is
 
@@ -64,8 +64,9 @@ compared with the gauges. Improvement over the usual chance (Brier skill score, 
 | Drier than usual | 18.4 | 12.5 | 9.2 | 6.6 |
 
 - In 2026 alone the dry spell forecast was weak: 8, 1, 1 and -3.
-- Replayed cotton sowings failed in 17.9% of cases when sown at the first rain, 6.4% with the plain rain rule and
-  5.1% with Varsha. In 2026 the plain rain rule did better (10.9% against 12.8%).
+- Would the seedlings have survived? Tested for five rainfed crops in every mandal with the measured rain and a soil
+  water balance: sowing at the first rain failed in 17.9% of cases, the plain rain rule in 6.4%, Varsha in 5.1%. In
+  2026 the plain rain rule did better (10.9% against 12.8%).
 
 ## Run it
 
@@ -76,9 +77,11 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Open http://localhost:8000. A new server makes its first forecast by itself in a few minutes and then updates daily.
+Open http://localhost:8000. A new server makes its first forecast by itself in a few minutes, and then a new one four
+times a day.
+
 For a public server set `VARSHA_DOMAIN` and `VARSHA_PUBLIC_URL` in `.env` and use
-`docker compose --profile https up -d --build`.
+`docker compose --profile https up -d --build`. It gets its HTTPS certificate by itself.
 
 Without Docker (Python 3.12, Node 22; on Windows set `PYTHONUTF8=1`):
 
@@ -89,9 +92,18 @@ python -m uvicorn backend.main:app --port 8000
 ```
 
 - **Officers:** `docker compose exec -u varsha varsha python -m backend.manage add-officer NAME --district Nalgonda`
-- **WhatsApp and SMS** need your own provider account; the settings are in `.env.example`. `python -m backend.manage
-  channels` shows what is set up, `dlt-templates` lists every SMS text for DLT registration. Put the approved ids in
-  `config/dlt_templates.yaml` before building the image.
+- **WhatsApp and SMS** need your own provider account; each setting is explained in `.env.example`.
+  `python -m backend.manage channels` shows what is set up, `test-message` sends a test.
+- **SMS in India** must be registered text by text (DLT). `python -m backend.manage dlt-templates > templates.csv` lists
+  every text. Write the approved template numbers into `config/dlt_templates.yaml` before you build the image:
+
+  ```yaml
+  sow_now:
+    te: "NUMBER OF THE TELUGU TEMPLATE"
+    hi: "NUMBER OF THE HINDI TEMPLATE"
+    en: "NUMBER OF THE ENGLISH TEMPLATE"
+  ```
+
 - **Health:** `/api/config` for the host's health check, `/api/health` for monitoring. API documentation: `/api/docs`.
 - **Free public copy:** `.github/workflows/pages.yml` publishes the website with a daily forecast on GitHub Pages,
   without messages and officer console. It is off until the variable `PAGES_ENABLED` is `true`.

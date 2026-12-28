@@ -1,210 +1,207 @@
-# Varsha — System Architecture
+# How Varsha is built
 
-SIH 2026 · Problem statement **26086** · *Hyperlocal Monsoon Onset & Break Prediction System (Block/Village Scale)* · MoES / NCMRWF
+Smart India Hackathon 2026, problem statement 26086. Built by Team Utkarsh, winners of Smart India Hackathon 2025.
 
-Varsha produces a **7–30 day probabilistic outlook** of monsoon onset, false onset, dry spells (breaks) and
-heavy rain for every **block and gram panchayat** in the pilot. It turns those probabilities into
-**crop-specific advisories** and delivers them in **Telugu, Hindi and English** by SMS / WhatsApp,
-after an agricultural extension officer approves them.
+The [README](README.md) says what Varsha does and how to run it. This document says how it works and why it was
+built that way.
 
-This document maps each requirement in the problem statement to the code that implements it.
+## From the problem statement to the code
 
----
-
-## 1. Requirements → components
-
-| Problem statement asks for | Where it lives |
+| Asked for | Where it is |
 |---|---|
-| Ingest ENSO, IOD, MJO | `data/fetchers/enso_oni.py`, `iod_dmi.py`, `mjo_bsiso.py` → `data/sources.py::load_drivers` (real NOAA CPC / NOAA PSL / BoM data, with publication lags applied) |
-| Regional atmospheric data | 850 hPa low-level jet and OLR anomaly predictors (`models/features.py`); ERA5 fetcher stub in `data/fetchers/era5.py` |
-| Hybrid model pairing planetary drivers with local data | `models/downscaling/hybrid.py`: LightGBM on top of a climatology prior, plus a 2-state HMM regime model (`models/hmm/regime.py`) and the projected MJO phase as a physics-based lead feature |
-| Downscale to block / panchayat | block-level training targets; block → panchayat IDW plus panchayat soil water balance (`models/downscaling/panchayat.py`, `impact/water_balance.py`) |
-| Onset thresholds, active/break durations | `models/events.py` (onset, false onset, dry spells, heavy rain), `models/onset/status.py`, HMM expected spell durations |
-| 1–4 week probabilities | horizons 7/14/21/30 days, one model with horizon as a feature; calibrated and physically consistent (`enforce_consistency`) |
-| Colour-coded risk maps (block / panchayat) | `frontend/app/page.js` + `components/RiskMap.js`; API `GET /api/v1/forecasts/map` |
-| Expert system → crop advisories | `impact/advisory_engine.py` + `config/advisory_rules.yaml` (ICAR-CRIDA contingency-style rules, cost-loss sowing decision, seedling survival) |
-| Regional languages | Telugu / Hindi / English templates in `advisory_rules.yaml`; `translation/adapter.py` (Bhashini, else glossary) for officer edits |
-| SMS / WhatsApp gateway, extension officers | `backend/services/messaging.py`, `backend/routers/messaging.py`, officer console `frontend/app/officer` |
-| Mobile-optimised web app | `frontend/app/farmer` (Telugu-first, works at phone width) |
+| Probabilistic outlook for 7 to 30 days | `models/forecast.py`: chances for each of the next four weeks |
+| Block and panchayat scale | 588 blocks (mandals) and 12,769 gram panchayats of Telangana, by their official LGD codes |
+| ENSO, IOD and MJO | `data/drivers.py`, together with regional winds, pressure and moisture |
+| Hybrid of machine learning and mathematical models | Climatology, gradient-boosted trees, two weather-model ensembles, a hidden Markov model and a soil water balance |
+| Onset thresholds, active and break durations | `config/event_thresholds.yaml`, `models/events.py`, `models/regime.py` |
+| Colour-coded risk maps, one to four weeks ahead | `frontend/app/maps` |
+| Expert system for crops | `config/advisory_rules.yaml`, `impact/advisory_engine.py` |
+| SMS and WhatsApp in regional languages | `backend/messages.py`, `backend/gateway.py`, `backend/understand.py` |
+| Farmers and extension officers | Village page, messages, printable bulletins, officer console |
 
----
-
-## 2. End-to-end data flow
+## The way of the data
 
 ```mermaid
 flowchart LR
-  subgraph Sources
-    ONI[NOAA CPC ONI]:::real
-    DMI[NOAA PSL DMI]:::real
-    RMM[BoM MJO RMM]:::real
-    RAIN[CHIRPS / IMD block rain<br/>or teleconnection-driven simulator]
-    ATM[Regional atmosphere<br/>u850, OLR]
-  end
-  subgraph Pipeline["Daily pipeline (backend/pipeline/daily_run.py)"]
-    EV[Event labelling<br/>onset · false onset · dry spells · heavy rain]
-    FE[Features<br/>planetary · regional · local · regime · climatology]
-    HMM[Active/break HMM]
-    ML[Hybrid downscaler<br/>LightGBM + climatology prior<br/>isotonic calibration]
-    WG[Analog weather generator]
-    WB[FAO-56 water balance]
-    IDW[Block → panchayat]
-    AE[Advisory expert system]
-  end
-  DB[(PostgreSQL + PostGIS<br/>or SQLite)]
-  API[FastAPI]
-  WEB[Next.js web app<br/>risk map · farmer · officer · replay · skill]
-  GW[SMS / WhatsApp gateway]
-  ONI & DMI & RMM --> FE
-  RAIN --> EV --> FE
-  ATM --> FE
-  RAIN --> HMM --> FE
-  FE --> ML --> IDW --> AE
-  ML --> WG --> WB --> AE
-  AE --> DB
-  ML --> DB
-  DB --> API --> WEB
-  API -->|officer approves| GW -->|farmers reply 1 / 2| API
-  classDef real fill:#064e3b,stroke:#10b981,color:#fff
+  G["Telangana mandal gauges"] --> OBS["Daily rain of 588 mandals,<br/>1991 to today"]
+  I["IMD rain grids"] --> OBS
+  O["ENSO, Indian Ocean Dipole, MJO"] --> T["Gradient-boosted trees"]
+  R["Regional winds and moisture"] --> T
+  E["GEFS and ECMWF ensembles"] --> Q["Rain corrected<br/>for each mandal"]
+  OBS --> C["Climatology"]
+  OBS --> T
+  OBS --> Q
+  C --> B["Blend"]
+  T --> B
+  Q --> B
+  Q --> W["Soil water balance<br/>on every member"]
+  B --> A["Expert system"]
+  W --> A
+  B --> P["Published files"]
+  A --> P
+  P --> S["Website"]
+  P --> D["API and open data"]
+  P --> M["WhatsApp, SMS, notifications"]
+  F["Extension officer"] -- approves --> M
 ```
 
-### Daily run (issue date *t*, only data up to *t − 1*)
+Website, messages and API read the same published files, so they cannot disagree. Percentages are rounded before the
+rules look at them, so an advice always agrees with the number it quotes.
 
-1. **Data:** store yesterday's block rainfall and temperature; refresh teleconnection indices (ONI lag 45 days, DMI lag 30 days, RMM lag 1 day, matching real publication delays).
-2. **Events and state:** observed onset status per block (not yet / provisional / established / false onset), HMM-filtered P(break), soil moisture from the water balance.
-3. **Forecast:** 25 blocks × 4 horizons → probabilities of 6 events and 5 rainfall quantiles, with TreeSHAP driver attributions and a plain-language explanation.
-4. **Downscale:** IDW to 125 panchayats, then panchayat soil moisture from each panchayat's own soil (red sandy loam / red loam / black cotton).
-5. **Advise:** for every panchayat × crop, compute the seedling survival probability if sown today (forecast-conditioned analog ensemble run through the water balance), then evaluate the rule base.
-6. **Store:** forecasts, panchayat forecasts and advisories (status `pending`).
-7. **Deliver:** an officer reviews, edits or approves; `POST /officer/dispatch` sends SMS / WhatsApp in each subscriber's language. Replies (1 = rained, 2 = no rain, STOP) become `FarmerFeedback` ground truth.
+## The forecast, step by step
 
----
+1. **Observed rain** (`data/observations.py`). The state's own gauges by mandal from 2004 on. The IMD 0.25° grid fills
+   the years before, the months the early files leave out, the last few weeks, and days when a gauge was not working.
+   A grid average drizzles too often and rains too gently, so it is first adjusted to the gauge climate of the mandal
+   (local intensity scaling). Every value carries a flag that says which source it came from.
+2. **Drivers** (`data/drivers.py`). Niño 3.4 and RONI, the Dipole Mode Index computed from ERSSTv5, the MJO indices
+   RMM1 and RMM2, and from the GEFS analysis the low-level jet, the pressure gradient and moisture in five regions.
+   Each index has a publication delay. `known_at(day)` returns only what a forecaster could have had on that day, in
+   training as well as live.
+3. **Climatology** (`models/climatology.py`). How often each event happened around this date in past years, from a
+   21-day window and nearby mandals. This is the baseline that every forecast has to beat.
+4. **Trees** (`models/statistical.py`). LightGBM starts from the climatological odds and learns how drivers and recent
+   local rain shift them. Without a useful signal the result is exactly the climatology.
+5. **Ensembles** (`models/dynamical.py`). A model cell of 25 to 150 km is not a gauge. Each member is interpolated to
+   the mandal, and each rain amount is replaced by the one with the same rank in the mandal's own record. There are
+   separate maps for each model, group of months and lead time. The member is then joined to the rain that already fell,
+   and the same event definitions are applied to it as to the observations.
+6. **Blend** (`models/blend.py`). In log-odds, separately for each event and week:
 
-## 3. The hybrid forecast model
+   `forecast = climatology + a + b1 (trees - climatology) + b2 (GEFS - climatology) + b3 (ECMWF - climatology)`
 
-**Targets** (per block, issue date and horizon *h* ∈ {7, 14, 21, 30}). These are defined once in `models/events.py`, so training, verification and the dashboard all mean the same thing:
+   The weights start from a plain average and move away from it only as far as past seasons support. They are never
+   negative. Other sets of weights were fitted for the case that one or both weather models are missing.
+7. **Active and break phases** (`models/regime.py`). The chance of a break of 5, 7, 10 or 14 days comes from the
+   ensembles. A two-state hidden Markov model of the last weeks' rain says whether a break is under way now.
+8. **Villages**. A village value is the distance-weighted mean of the mandals around it. In 2018 the state published
+   more gauges than mandals; hiding 361 of them one by one, the weekly error fell from 11.5 mm with the plain mandal
+   value to 10.1 mm, and 67% of the gauges improved (`scripts/check_villages.py`).
+
+### What the events mean
 
 | Event | Definition |
 |---|---|
-| Onset | ≥ 20 mm in 3 consecutive days, with the spell starting inside the window (after 15 May) |
-| False onset | an onset spell in the window followed by a ≥ 7-day dry spell within 30 days |
-| Dry spell 7 / 14 | ≥ 7 / ≥ 14 consecutive days < 2.5 mm beginning in the window (counted from the issue day) |
-| Heavy / very heavy | any day ≥ 64.5 / ≥ 115.6 mm in the window (IMD thresholds) |
-| Rainfall | window total; quantiles q10, q25, q50, q75, q90 |
+| Arrival of the monsoon | From 15 May: the first five days that start with rain and bring at least the mandal's usual wet spell (28 to 77 mm) |
+| False start | After it, ten days with less than 5 mm in all, within 30 days |
+| Dry spell week | At least five of the seven days lie in a run of seven or more days with less than 2.5 mm |
+| Heavy rain | A day with 64.5 mm or more in the week (IMD class) |
+| Drier or wetter than usual | Rain of the week in the lowest or highest third of past years |
+| Break | Five or more days in June to September with a state average below 2.5 mm |
 
-**Features** (all known on the morning of *t*):
+The arrival follows Moron and Robertson (2014) and the active phase Rajeevan et al. (2010). The rule for a break is our
+own: the national rule cannot be met over an area this small, because daily rain cannot fall below zero.
 
-- *Planetary:* ONI, DMI, RMM1/2, MJO amplitude, phase effect on Indian convection, and the **MJO phase projected to the middle of the forecast window**. The MJO propagates about 8° a day, which gives a physical source of 2–4 week skill.
-- *Regional:* 850 hPa low-level jet and OLR anomalies (1–3 day lead on regime changes), and regional rainfall.
-- *Local:* 3/7/14/30-day rain, current dry run, season total, soil moisture, onset state.
-- *Regime:* HMM-filtered probability of being in a break.
-- *Static and climatology:* latitude, longitude, elevation, day of year, horizon, and the block's own climatological probability of each event.
+## How it was checked
 
-**Learning:**
+For each monsoon from 2021 to 2026, everything was fitted again without that season: rain maps, climatology, trees and
+blend. The 209 forecasts made this way were compared with the gauges. The website shows all results, also as a replay
+of each season next to what happened. The full report is `artifacts/models/skill_report.json`.
 
-- One LightGBM classifier per event. Its boosting `init_score` is the block climatology log-odds, so trees only learn departures from climatology.
-- Quantile regressors handle rainfall amounts.
-- Isotonic calibration is fitted on out-of-fold hindcasts.
-- Consistency constraints are applied: nested windows are monotone in horizon, P(14-day dry) ≤ P(7-day dry), P(very heavy) ≤ P(heavy), and P(false onset) ≤ P(onset).
+Where the skill comes from, for a dry spell week (improvement over climatology, Brier skill score in percent):
 
-**Explainability:** exact TreeSHAP contributions (`pred_contrib=True`), summed into driver groups ("MJO (projected)", "ENSO", "Recent local rain", …), are stored with every forecast and shown on the dashboard.
+| | Week 1 | Week 2 | Week 3 | Week 4 |
+|---|---|---|---|---|
+| Trees alone | 3.8 | 3.8 | 4.7 | 2.9 |
+| GEFS alone | 11.7 | 3.8 | 3.5 | 0.4 |
+| ECMWF alone (since 2023, runs about six days old) | -1.3 | -5.7 | -3.8 | -4.4 |
+| **Blend** | **17.1** | **9.0** | **8.5** | **5.9** |
 
-**Verification** (`models/verification/skill.py`, `models/train.py`):
+No part is good enough alone; together they beat the climatology in all four weeks. What does not work yet is said
+as well: breaks of ten or more days are not forecast better than their usual chance, and very heavy rain hardly is.
 
-- Leave-years-out cross-validation over 1991–2022; the climatology reference is refitted without the test years.
-- Metrics: Brier Skill Score vs. block climatology, ROC AUC, reliability diagrams, and pinball loss / 10–90% coverage for rainfall.
-- 2023 is held out completely and replayed day by day.
-- Per-block skill becomes a **trust score**. The confidence label shown with each forecast comes from hindcast BSS.
+## From forecast to advice
 
----
+- **Soil water** (`impact/water_balance.py`): the FAO-56 daily balance, for light and heavy soil.
+- **Would seedlings survive if sown today?** (`impact/sowing.py`): the balance runs on every ensemble member for the
+  first 30 days of the crop. Varsha says "sow" only when enough rain has fallen (55 mm on light and 70 mm on heavy soil
+  in 14 days) and the chance of survival is at least 75%.
+- **Rules** (`config/advisory_rules.yaml`): 20 rules for six crops and all growth stages, with texts in three languages
+  and their source, the ICAR-CRIDA contingency plans or PJTSAU. Advice includes waiting, protecting seedlings, a
+  life-saving irrigation, saving soil moisture, changing the crop and harvesting before rain.
+- **Track record** (`models/track_record.py`): how often each advice was right on the seasons 2021 to 2026 is shown with
+  the advice itself.
 
-## 4. Advisory expert system
+An agronomist can change thresholds and texts in the YAML files without touching the program.
 
-Rules are evaluated in priority order (`config/advisory_rules.yaml`). Every advisory stores the rule that fired and all its inputs (`reasoning`), so an officer can audit it.
+## Messages
 
-| Rule | Action | Condition (simplified) |
-|---|---|---|
-| very_heavy_alert | ALERT | P(≥115.6 mm, 7 days) ≥ 0.30 |
-| switch_crop | SWITCH | not sown and the sowing window is closed, or onset is still absent after 15 July |
-| pre_season | WAIT | before the crop's sowing window |
-| sow_go | SOW | onset provisional/established (or P(onset, 7 days) ≥ 0.7), soil moisture adequate, **P(seedling survival \| sow today) > 1 − cost/loss ratio** |
-| sow_wait | WAIT | onset signal present but survival / soil / false-onset checks fail |
-| resow_alert | RESOW_ALERT | seedlings in the initial stage and P(14-day dry spell) ≥ 0.5 |
-| protect | PROTECT | sensitive stage and P(7-day dry spell, week 1) ≥ 0.6 |
-| irrigate | IRRIGATE | soil moisture ≤ 0.35 and P(dry spell) ≥ 0.5 in development / mid season |
-| heavy_prepare | PREPARE | P(≥64.5 mm, 7 days) ≥ 0.5 |
-| break_conserve | CONSERVE | active regime now, P(dry spell, 14 days) ≥ 0.6 **and** ≥ 12 points above climatology |
+- **Joining.** The website never asks for a phone number. A farmer writes from their own phone, for example
+  `HANWADA COTTON` or `హన్వాడ పత్తి`, which proves the number and records consent.
+- **Sending.** Only when the advice changed, or once a week, and only for mandals an officer approved
+  (`VARSHA_SEND=auto` sends without review). A database rule makes a second message for the same forecast impossible.
+- **Leaving.** STOP deletes the number. The log keeps the last four digits, for 180 days.
+- **Channels.** WhatsApp from Meta or Twilio, SMS from MSG91 with registered templates or Twilio, and browser
+  notifications that need no account. A channel without keys is not offered, and nothing pretends to be sent.
+- **Reports.** `RAIN 12` or `NO RAIN` stores what a farmer saw, next to the gauge value in the officer console.
 
-**Seedling survival:** about 650 historical 30-day rainfall sequences for the block, starting within ±10 days of the issue date, are importance-weighted. The weights make the ensemble reproduce the forecast (event likelihood ratios plus a quantile-bin correction on the 30-day total). Each sequence then runs through the FAO-56 bucket for the panchayat's soil with seedling rooting depth. A seedling dies if water stress lasts longer than the crop's critical dry-spell length.
+## Server
 
----
+One container runs everything: FastAPI serves the website, the files and the API, and starts the daily run as a separate
+process at 07:00, 11:00, 15:00 and 19:00 Indian time. Forecasts are files. The database (SQLite, or PostgreSQL) only
+holds officers, subscribers, reviews, the message log, rain reports and feedback.
 
-## 5. Software components
-
-```
-data/        fetchers (NOAA, BoM, CHIRPS, ERA5, ...), climate_simulator.py, sources.py
-models/      events, features, baselines/climatology, hmm/regime, downscaling/{hybrid,panchayat},
-             onset/status, weather_generator, verification/skill, train, forecast_engine
-impact/      water_balance (FAO-56), advisory_engine (expert system)
-translation/ Bhashini / glossary adapter + Telugu and Hindi glossaries
-backend/     FastAPI app, DB models (portable PostGIS/SQLite geometry), pipeline, services
-             (bundles = read models, export = static JSON, messaging = SMS/WhatsApp)
-frontend/    Next.js 16: risk map, farmer view, officer console, 2023 replay, skill page
-scripts/     bootstrap_demo, load_boundaries, create_tables, extract_chirps_blocks
-config/      pilot region, event thresholds, crop parameters, advisory rules + texts
-```
-
-**API** (FastAPI, docs at `/docs`):
-
-| Area | Endpoints |
+| If this fails | This happens |
 |---|---|
-| Dashboard | `GET /api/v1/dashboard/latest`, `/dashboard/drivers` |
-| Forecasts | `GET /api/v1/forecasts/latest`, `/block/{id}`, `/panchayat/{id}`, `/map?event=&horizon_days=&level=`, `/timeseries/{id}` |
-| Advisories | `GET /api/v1/advisories/panchayat/{id}?language=te`, `/block/{id}` |
-| Officer (HTTP Basic) | `GET /officer/pending`, `POST /officer/review/{id}`, `/officer/approve-all`, `/officer/dispatch`, `GET /officer/stats` |
-| Messaging | `POST /messaging/subscribers`, `GET /messaging/outbox`, `POST /messaging/inbound`, `GET/POST /messaging/whatsapp/webhook` |
-| Feedback | `POST /feedback/report`, `GET /feedback/summary/{id}` |
-| Replay | `GET /replay/bundle`, `/replay/timeline`, `/replay/snapshot/{date}` |
-| Verification | `GET /verification/skill`, `/summary`, `/blocks` |
-| Pipeline (officer) | `POST /pipeline/run?run_date=`, `GET /pipeline/runs` |
+| One weather model is late or down | The blend made for that case is used; the data status page says so |
+| Both are down | In the monsoon the trees alone; in the dry season the last forecast stays online |
+| Rain or drivers cannot be updated | The last known values are used and their dates are shown |
+| The daily run stops half way | Files are replaced one by one and only when complete; `/api/health` reports a forecast older than three days |
+| The reader is offline | The pages and the forecast opened last stay readable |
 
-**Storage:**
+**Security.** No default account. Passwords are hashed with scrypt, sessions last 12 hours and only a hash of the cookie
+is stored. The officer of a district sees and approves only that district. Calls from message providers are checked by
+signature or secret. Forms are limited by address, and a content security policy keeps foreign scripts off the website.
+The limits are kept in memory, so run one server process.
 
-- The production target is PostgreSQL + PostGIS (`docker compose up`). Geometries become real `geometry(MULTIPOLYGON, 4326)` columns.
-- Local, test and offline-demo runs use SQLite with GeoJSON text through the same column type (`backend/db/types.py`).
-- The web app reads the API. If the API is unreachable, it falls back to static JSON written by `backend/services/export.py`, so judges can open it on any static host.
+## Website
 
----
+Next.js, exported as plain files, so the same site works behind the server, on GitHub Pages or on a computer without
+internet. Maps and charts are drawn as SVG without a map service. Texts are in `frontend/app/text` in English, Telugu and
+Hindi. The rules are applied in the browser as well as on the server; `tests/test_parity.py` checks that both give the
+same words.
 
-## 6. Deployment
+## Published files
 
-```mermaid
-flowchart TB
-  cron[Scheduler<br/>06:00 IST daily] --> pipe[pipeline container<br/>python -m backend.pipeline.daily_run --dispatch]
-  pipe --> pg[(PostGIS)]
-  api[backend container<br/>FastAPI / uvicorn] --> pg
-  web[frontend container<br/>Next.js] --> api
-  api --> wa[WhatsApp Cloud API]
-  api --> sms[DLT-registered SMS gateway]
-  farmers((Farmers)) <-->|SMS / WhatsApp| wa & sms
-  officers((Extension officers)) --> web
+Under `/data`, free to use: `latest.json` (dates, sources, drivers, state outlook), `map.json` (all mandals),
+`mandal/{code}.json` (one mandal and its villages), `search.json`, `advice.json`, `skill.json`, `replay/{year}.json`,
+`past/{date}/` and `status.json`. `/api/docs` describes the API.
+
+## Rebuilding everything from the sources
+
+The compact data and the trained models are part of this repository. To make them again (several GB of downloads):
+
+```
+pip install -r scripts/requirements.txt
+python -m scripts.build_geography
+python -m scripts.build_soil
+python -m scripts.build_crops
+python -m data.observations
+python -m data.drivers
+python -m data.fetchers.s2s_ensembles gefs
+python -m data.fetchers.s2s_ensembles ecmwf
+python -m models.train all
+python -m models.past
+python -m models.track_record
 ```
 
-- Scheduling: a cron or Kubernetes CronJob runs the pipeline every morning; `docker compose --profile pipeline run pipeline` runs it on demand.
-- Scaling to a whole state: training cost grows linearly with the number of blocks (33 seasons × 25 blocks ≈ 166 k rows trains in about 90 s on a laptop), and inference is under 1 s per issue date for the pilot.
+## Folders
 
----
-
-## 7. What is real and what is synthetic (prototype)
-
-| Item | Status |
+| Folder | Content |
 |---|---|
-| ENSO (ONI), IOD (DMI) | **Real** NOAA data, fetched live and cached |
-| MJO RMM | **Real** BoM data, except the 2023 Kharif season, which uses a scripted path consistent with the demo scenario |
-| Block rainfall | **Synthetic**: teleconnection-driven stochastic simulator, calibrated to Telangana (≈ 560–800 mm JJAS, ≈ 43 rainy days, frequent false onsets). Replaced automatically by CHIRPS block means once `scripts/extract_chirps_blocks.py` has been run. |
-| 2023 season | Scripted scenario modelled on the observed season (early-June false onset in the west, late-June onset, wet late July, August break) |
-| u850 / OLR | Simulated stand-ins for ERA5 / NOAA OLR |
-| Block, panchayat boundaries and soils | **Synthetic** approximations; replace the GeoJSON in `data/sample/boundaries/` with LGD boundaries |
-| Telugu / Hindi texts | Drafted for the prototype; need agronomist review before field use |
-| SMS / WhatsApp | Mock outbox by default. Real adapters exist (`MESSAGING_MODE=whatsapp/sms`); demo subscribers use invalid numbers and are never messaged. |
+| `config/` | Event definitions, crops, rules, message texts |
+| `data/` | Readers of the sources, compact observations and reference tables |
+| `models/` | Climatology, trees, ensembles, blend, verification, live forecast |
+| `impact/` | Soil water, sowing, expert system |
+| `artifacts/models/` | Trained models, weights, verification report |
+| `backend/` | Daily run, publishing, API, messages, officer console |
+| `frontend/` | Website |
+| `scripts/` | Reference tables, and the check of the data against its sources |
+| `tests/` | Offline tests, and live tests marked `network` |
 
-Every forecast, advisory and API payload carries `is_synthetic`.
+## Limits
+
+- Six seasons are a small sample, and 2026 was harder to forecast than the others.
+- The open ECMWF feed is about six days old when it arrives, which costs skill. Runs without this delay would help.
+- Another state needs daily rain by block. The method stays the same, the models have to be trained again.
+- The Telugu and Hindi texts need a review by an agronomist who speaks the language.
