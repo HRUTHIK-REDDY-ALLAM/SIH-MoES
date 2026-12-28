@@ -159,9 +159,9 @@ The limits are kept in memory, so run one server process.
 
 Next.js, exported as plain files, so the same site works behind the server, on a free static host or on a computer
 without internet. `deploy/static.sh` makes such a copy with a new forecast; `vercel.json` and
-`.github/workflows/public-copy.yml` use it. Maps and charts are drawn as SVG without a map service. Texts are in `frontend/app/text` in English, Telugu and
-Hindi. The rules are applied in the browser as well as on the server; `tests/test_parity.py` checks that both give the
-same words.
+`.github/workflows/public-copy.yml` use it. Maps and charts are drawn as SVG without a map service. Texts are in
+`frontend/app/text` in English, Telugu and Hindi. The rules are applied in the browser as well as on the server;
+`tests/test_parity.py` checks that both give the same words.
 
 ## Published files
 

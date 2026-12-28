@@ -37,8 +37,9 @@ Sciences / NCMRWF. This is a prototype, not an official website of the Governmen
 | Mandals and villages | Local Government Directory, Telangana panchayat offices |
 | Crop rules | ICAR-CRIDA contingency plans, PJTSAU |
 
-No simulated data is used. `python -m scripts.prove_data` downloads a random sample from the official sources again
-and compares it with the files in this repository, value by value.
+Rain, climate indices, crop areas and places come from these sources only; nothing is made up.
+`python -m scripts.prove_data` downloads a random sample from the official sources again and compares it with the files
+in this repository, value by value.
 
 ## How the forecast is made
 
