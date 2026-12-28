@@ -24,7 +24,7 @@ from data.fetchers import telangana_odp
 from data.observations import mandals
 from data.paths import REFERENCE_DIR
 from models.forecast import panchayat_weights
-from scripts.build_geography import key, similar
+from scripts.names import key, similar
 
 
 def located_gauges() -> tuple[pd.DataFrame, np.ndarray]:

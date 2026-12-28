@@ -2,6 +2,7 @@
 
 import re
 import subprocess
+import sys
 
 from data.paths import ROOT
 
@@ -32,3 +33,11 @@ def test_no_secrets_in_git():
         p = ROOT / f
         if p.suffix in (".py", ".js", ".mjs", ".md", ".yaml", ".yml", ".json", ".example", "") and p.is_file() and p.stat().st_size < 2_000_000:
             assert not keys.search(p.read_text(encoding="utf-8", errors="ignore")), f
+
+
+def test_the_data_check_needs_no_extra_packages():
+    """scripts/prove_data.py is in the README, so it has to run with requirements.txt alone, without the map libraries."""
+    code = ("import sys; sys.modules.update(dict.fromkeys(('shapely', 'pyproj', 'pyarrow', 'tifffile'))); "
+            "import scripts.prove_data, scripts.build_crops, scripts.check_villages")
+    r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-500:]

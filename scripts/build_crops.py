@@ -20,7 +20,7 @@ import pandas as pd
 
 from data.fetchers.telangana_odp import CATALOGUE
 from data.paths import REFERENCE_DIR, cache_dir
-from scripts.build_geography import key, similar
+from scripts.names import key, similar
 
 CROPS = {"cotton": "cotton", "paddy": "paddy", "maize": "maize", "red gram": "redgram", "redgram": "redgram",
          "soyabean": "soybean", "soybean": "soybean", "green gram": "greengram", "greengram": "greengram"}

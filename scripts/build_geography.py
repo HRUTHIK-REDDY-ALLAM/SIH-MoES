@@ -20,7 +20,6 @@ Usage:  python -m scripts.build_geography [--skip-map]
 from __future__ import annotations
 
 import argparse
-import difflib
 import json
 import re
 import subprocess
@@ -36,6 +35,7 @@ from pyproj import Geod
 
 from data.fetchers import telangana_odp
 from data.paths import REFERENCE_DIR, ROOT, cache_dir
+from scripts.names import key, norm, romanise, similar
 
 RELEASES = "https://github.com/ramSeraph/indian_admin_boundaries/releases/download"
 FILES = {
@@ -112,43 +112,6 @@ OVERRIDES = {
 }
 # Mandals carved out after this LGD boundary release (or fully urban): no polygon of their own.
 NO_BOUNDARY = {"alur", "jagtial/bheemaram", "kamareddy/palwancha", "sangareddy/nizampet", "bhadrachalam"}
-
-
-def norm(s) -> str:
-    return re.sub(r"[^a-z]", "", str(s).lower())
-
-
-def key(s) -> str:
-    """Rough phonetic key: Telugu names are romanised in many ways."""
-    s = norm(re.sub(r"\(.*?\)", "", str(s)))
-    for a, b in (("ee", "i"), ("oo", "u"), ("sh", "s"), ("th", "t"), ("dh", "d"), ("bh", "b"), ("gh", "g"),
-                 ("kh", "k"), ("ph", "p"), ("ch", "c"), ("w", "v"), ("y", "i"), ("z", "j")):
-        s = s.replace(a, b)
-    return re.sub(r"(.)\1+", r"\1", s)
-
-
-def similar(a: str, b: str) -> float:
-    return difflib.SequenceMatcher(None, a, b).ratio()
-
-
-_TE = dict(zip("అఆఇఈఉఊఋఎఏఐఒఓఔకఖగఘఙచఛజఝఞటఠడఢణతథదధనపఫబభమయరఱలళవశషసహంః",
-               ["a", "a", "i", "i", "u", "u", "ru", "e", "e", "ai", "o", "o", "au", "k", "kh", "g", "gh", "n", "ch", "chh", "j",
-                "jh", "n", "t", "th", "d", "dh", "n", "t", "th", "d", "dh", "n", "p", "ph", "b", "bh", "m", "y", "r", "r", "l",
-                "l", "v", "sh", "sh", "s", "h", "m", "h"]))
-_TE_SIGN = dict(zip("ాిీుూృెేైొోౌ", ["a", "i", "i", "u", "u", "ru", "e", "e", "ai", "o", "o", "au"]))
-
-
-def romanise(te: str) -> str:
-    """Rough Latin spelling of a Telugu name, only used to check it belongs to the English one."""
-    out = []
-    for i, ch in enumerate(te):
-        if ch in _TE_SIGN:
-            out.append(_TE_SIGN[ch])
-        elif ch in _TE:
-            nxt = te[i + 1] if i + 1 < len(te) else ""
-            consonant = "క" <= ch <= "హ"
-            out.append(_TE[ch] + ("a" if consonant and nxt not in _TE_SIGN and nxt != "్" else ""))
-    return "".join(out)
 
 
 def fetch_inputs():
