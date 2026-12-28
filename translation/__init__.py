@@ -1,1 +1,0 @@
-"""Varsha — Translation adapter package."""

@@ -1,0 +1,6 @@
+# Only to rebuild the reference tables (scripts/build_*.py). The server does not need these.
+-r ../requirements.txt
+shapely==2.2.0
+pyproj==3.8.0
+pyarrow==27.0.0
+tifffile==2026.12.12

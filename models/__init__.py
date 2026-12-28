@@ -1,1 +1,1 @@
-"""Varsha — Models Package (to be implemented in Milestones 3-5)."""
+"""Varsha: climatology, statistical and dynamical forecasts, their blend and its verification."""

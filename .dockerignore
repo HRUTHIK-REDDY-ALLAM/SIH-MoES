@@ -1,0 +1,21 @@
+# Never into the image: secrets, history, local data, things made by a build
+.env
+.env.*
+.git
+.github
+.claude
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.vercel
+frontend/.next
+frontend/out
+data/cache
+data/runtime
+data/*.db*
+**/*.joblib
+logs
+docs
+tests
+*.md

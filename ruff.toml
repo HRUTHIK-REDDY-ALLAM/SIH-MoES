@@ -1,0 +1,15 @@
+line-length = 180
+
+[lint]
+# mistakes (E, F, W, B, PLE), careless "except" (BLE), dated or roundabout code (UP, C4, SIM), order of imports (I)
+select = ["B", "BLE", "C4", "E", "F", "I", "PLE", "RUF100", "SIM", "UP", "W"]
+ignore = [
+    "B008",      # FastAPI declares parameters this way
+    "B023",      # small functions in loops are used in the same round
+    "B905",      # tests run with a zip() that checks the lengths
+    "C408",      # dict(a=1) reads well
+    "SIM108",
+]
+
+[lint.isort]
+combine-as-imports = true

@@ -1,34 +1,23 @@
 """
-Varsha — Soil water balance (FAO-56 single-coefficient bucket).
+Varsha: daily soil water balance (FAO-56 single crop coefficient, one bucket).
 
-Used for
-  * the soil-moisture feature of the forecast model (default soil, block level)
-  * panchayat soil moisture at issue time (panchayat soil properties)
-  * seedling survival: run the bucket over forecast-conditioned rainfall
-    ensembles and count members where the seedling is not killed by stress
+Used for the soil moisture shown for each mandal and for the question that
+matters at sowing time: if I sow today, will the seedlings survive? The bucket is
+run on every ensemble member; the share of members in which seedlings live is the
+survival chance.
 
-Units: rain, ET and water depths in mm; soil water content in m3/m3.
+Rain, evapotranspiration and water depths are in mm. Time is always axis 0.
 """
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import yaml
 
-CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
-
-SOIL_TYPES = {
-    # field capacity, wilting point (m3/m3) — typical Telangana soils
-    "red_sandy_loam": (0.24, 0.11),   # Alfisols (chalka): low water holding
-    "red_loam": (0.30, 0.15),
-    "black_cotton": (0.40, 0.21),     # Vertisols (regur): high water holding
-}
-
-SEEDLING_ROOT_DEPTH_M = 0.30   # effective rooting depth during establishment
-DEFAULT_ROOT_DEPTH_M = 0.60    # for the generic soil-moisture predictor
+from data.paths import CONFIG_DIR, PROCESSED_DIR
 
 
 @lru_cache(maxsize=1)
@@ -37,107 +26,94 @@ def crop_params() -> dict:
         return yaml.safe_load(f)
 
 
-def extraterrestrial_radiation(doy, lat_deg):
-    """Ra in MJ m-2 day-1 (FAO-56 eq. 21)."""
-    lat = np.radians(lat_deg)
-    dr = 1 + 0.033 * np.cos(2 * np.pi * doy / 365)
-    decl = 0.409 * np.sin(2 * np.pi * doy / 365 - 1.39)
-    ws = np.arccos(np.clip(-np.tan(lat) * np.tan(decl), -1, 1))
-    return (24 * 60 / np.pi) * 0.0820 * dr * (
-        ws * np.sin(lat) * np.sin(decl) + np.cos(lat) * np.cos(decl) * np.sin(ws)
-    )
+CROPS = tuple(crop_params()["crops"])
+RAINFED = tuple(c for c in CROPS if crop_params()["crops"][c]["rainfed"])
+SOILS = ("light", "heavy")
 
 
-def hargreaves_eto(tmax, tmin, doy, lat_deg):
-    """Reference evapotranspiration (mm/day), Hargreaves-Samani."""
-    tmean = (tmax + tmin) / 2
-    ra_mm = 0.408 * extraterrestrial_radiation(doy, lat_deg)
-    return np.clip(0.0023 * (tmean + 17.8) * np.sqrt(np.clip(tmax - tmin, 0.5, None)) * ra_mm, 0.5, 12.0)
-
-
-def effective_rain(rain):
-    """Rain minus a simple runoff loss that grows with intensity."""
-    rc = crop_params()["soil_defaults"]["runoff_coefficient"]
-    return rain - rc * np.clip(rain - 5.0, 0, None) - 0.25 * np.clip(rain - 60.0, 0, None)
-
-
-def total_available_water(fc, wp, root_depth_m):
-    return (np.asarray(fc) - np.asarray(wp)) * root_depth_m * 1000.0
-
-
-def bucket(rain: np.ndarray, eto: np.ndarray, taw, kc=1.0, p_depletion=0.5, sw0=None):
-    """
-    Daily bucket over axis 0.
-
-    rain, eto : [T, ...] arrays (broadcastable)
-    taw       : total available water (mm), broadcastable to rain[0]
-    Returns (sw [T, ...] end-of-day available water mm, ks [T, ...] stress coefficient).
-    """
-    rain = np.asarray(rain, dtype=float)
-    eto = np.broadcast_to(np.asarray(eto, dtype=float), rain.shape)
-    taw = np.broadcast_to(np.asarray(taw, dtype=float), rain.shape[1:])
-    kc = np.broadcast_to(np.asarray(kc, dtype=float), (rain.shape[0],) + (1,) * (rain.ndim - 1))
-    raw = (1 - p_depletion) * taw
-    sw = np.array(taw * 0.5 if sw0 is None else np.broadcast_to(sw0, rain.shape[1:]), dtype=float)
-    sw_out = np.empty_like(rain)
-    ks_out = np.empty_like(rain)
-    peff = effective_rain(rain)
-    for t in range(rain.shape[0]):
-        sw = np.minimum(sw + peff[t], taw)
-        ks = np.clip(sw / np.maximum(raw, 1e-6), 0, 1)
-        sw = np.maximum(sw - kc[t] * eto[t] * ks, 0)
-        sw_out[t] = sw
-        ks_out[t] = ks
-    return sw_out, ks_out
-
-
-def relative_soil_moisture_series(rain: np.ndarray, eto: np.ndarray, fc=0.30, wp=0.15,
-                                  root_depth_m=DEFAULT_ROOT_DEPTH_M, sw0_frac=0.15) -> np.ndarray:
-    """Relative available water (0-1) for each day, generic soil and Kc=0.8."""
-    taw = total_available_water(fc, wp, root_depth_m)
-    sw, _ = bucket(rain, eto, taw, kc=0.8, p_depletion=0.5, sw0=taw * sw0_frac)
-    return sw / taw
-
-
-def seedling_survival(rain_members: np.ndarray, eto: float | np.ndarray, sw0_rel: float, crop: str,
-                      fc: float, wp: float, days: int | None = None) -> np.ndarray:
-    """
-    Survival indicator for each rainfall member if the crop is sown today.
-
-    rain_members : [T, M] daily rain for M ensemble members (T >= establishment days)
-    sw0_rel      : relative available water in the seedling root zone at sowing (0-1)
-    A seedling is lost when stress (Ks < 0.4) lasts for more than the crop's
-    critical dry-spell length during the initial stage.
-    Returns bool array [M].
-    """
-    cp = crop_params()["crops"][crop]
-    init = cp["growth_stages"]["initial"]
-    days = min(days or init["duration_days"], rain_members.shape[0])
-    critical = int(init.get("critical_dry_spell_days", 5))
-    p = cp["soil"]["depletion_fraction"]
-    taw = total_available_water(fc, wp, SEEDLING_ROOT_DEPTH_M)
-    r = rain_members[:days]
-    _, ks = bucket(r, eto, taw, kc=init["kc"] + 0.25, p_depletion=p, sw0=taw * sw0_rel)
-    stressed = ks < 0.4
-    run = np.zeros(r.shape[1], dtype=int)
-    worst = np.zeros(r.shape[1], dtype=int)
-    for t in range(days):
-        run = np.where(stressed[t], run + 1, 0)
-        worst = np.maximum(worst, run)
-    return worst <= critical
+def sowing_window(crop: str, year: int) -> tuple[date, date]:
+    w = crop_params()["crops"][crop]["window"]
+    return date(year, *w["start"]), date(year, *w["end"])
 
 
 def crop_stage(crop: str, days_since_sowing: int) -> str:
+    """not_sown, initial, development, mid, late or harvested."""
     if days_since_sowing < 0:
         return "not_sown"
-    acc = 0
-    for name, st in crop_params()["crops"][crop]["growth_stages"].items():
-        acc += st["duration_days"]
-        if days_since_sowing < acc:
+    total = 0
+    for name, days in crop_params()["crops"][crop]["stages"].items():
+        total += days
+        if days_since_sowing < total:
             return name
     return "harvested"
 
 
-def stage_kc(crop: str, stage: str) -> float:
-    st = crop_params()["crops"][crop]["growth_stages"].get(stage)
-    return float(st["kc"]) if st else 0.5
+# --- Evapotranspiration ----------------------------------------------------------
+
+def hargreaves(tmin, tmax, doy, lat_deg):
+    """Reference evapotranspiration, mm/day (FAO-56 eq. 52, with Ra from eq. 21)."""
+    lat = np.radians(lat_deg)
+    dr = 1 + 0.033 * np.cos(2 * np.pi * doy / 365)
+    decl = 0.409 * np.sin(2 * np.pi * doy / 365 - 1.39)
+    ws = np.arccos(np.clip(-np.tan(lat) * np.tan(decl), -1, 1))
+    ra = (24 * 60 / np.pi) * 0.0820 * dr * (ws * np.sin(lat) * np.sin(decl) + np.cos(lat) * np.cos(decl) * np.sin(ws))
+    return 0.0023 * ((tmin + tmax) / 2 + 17.8) * np.sqrt(np.clip(tmax - tmin, 0.5, None)) * 0.408 * ra
+
+
+@lru_cache(maxsize=1)
+def _temperature_normals() -> tuple[np.ndarray, np.ndarray]:
+    with np.load(PROCESSED_DIR / "temperature_normals.npz") as z:
+        return z["tmin"], z["tmax"]                                        # [month, mandal]
+
+
+def usual_eto(first: date, days: int, lat: np.ndarray) -> np.ndarray:
+    """[day, mandal] reference evapotranspiration from each mandal's normal temperatures."""
+    tmin, tmax = _temperature_normals()
+    ds = [first + timedelta(days=i) for i in range(days)]
+    month = np.array([d.month - 1 for d in ds])
+    doy = np.array([d.timetuple().tm_yday for d in ds])[:, None]
+    return hargreaves(tmin[month], tmax[month], doy, lat[None]).astype(np.float32)
+
+
+# --- The bucket --------------------------------------------------------------------
+
+def infiltration(rain):
+    return rain - crop_params()["seedling"]["runoff_share"] * np.clip(rain - 5.0, 0, None)
+
+
+def soil_moisture(rain: np.ndarray, eto: np.ndarray, fc, wp, depth_m: float = 0.30, kc: float = 0.6) -> np.ndarray:
+    """Water left in the root zone on the last day, as a share of what it can hold (0-1). Starts dry."""
+    taw = (np.asarray(fc) - np.asarray(wp)) * depth_m * 1000.0
+    w = np.zeros(rain.shape[1:], np.float32)
+    gain = infiltration(rain)
+    for t in range(len(rain)):
+        w = np.minimum(w + gain[t], taw)
+        w = np.maximum(w - kc * eto[t] * np.clip(w / (0.5 * taw), 0, 1), 0)
+    return np.clip(w / taw, 0, 1).astype(np.float32)
+
+
+def seedlings_survive(rain: np.ndarray, eto: np.ndarray, start: np.ndarray, crop: str, soil: str) -> np.ndarray:
+    """
+    Would seedlings sown just before day 0 live through the crop's initial stage?
+
+    rain   [day, ..., mandal]     one or many rainfall scenarios
+    eto    [day, mandal]
+    start  [mandal]               topsoil water at sowing, share of capacity (0-1)
+    Returns a bool array [..., mandal].
+    """
+    cp, sp, s = crop_params()["crops"][crop], crop_params()["soils"][soil], crop_params()["seedling"]
+    days = min(cp["stages"]["initial"], len(rain))
+    taw = (sp["fc"] - sp["wp"]) * s["root_depth_m"] * 1000.0
+    easy = (1 - cp["depletion"]) * taw                                     # below this the crop feels stress
+    kc = cp["kc"]["initial"] + s["evaporation_kc"]
+    gain = infiltration(rain[:days])
+    w = np.broadcast_to(start * taw, rain.shape[1:]).astype(np.float32)
+    run = np.zeros(rain.shape[1:], np.int16)
+    lost = np.zeros(rain.shape[1:], bool)
+    for t in range(days):
+        w = np.minimum(w + gain[t], taw)
+        ks = np.clip(w / easy, 0, 1)
+        w = np.maximum(w - kc * eto[t] * ks, 0)
+        run = np.where(ks < s["stress_ks"], run + 1, 0).astype(np.int16)
+        lost |= run > s["stress_days"]
+    return ~lost

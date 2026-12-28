@@ -1,40 +1,70 @@
+"use client";
+
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
+import { BASE, useData } from "@/app/lib/data";
+import { say, timeText, useSite } from "@/app/lib/site";
+import { Icon } from "./Icons";
+
+const LINKS = [["data", "/data-status/"], ["help", "/help/"], ["policies", "/policies/"], ["sitemap", "/sitemap/"], ["feedback", "/feedback/"], ["contact", "/feedback/#contact"]];
+
+const onScroll = (f) => {
+  window.addEventListener("scroll", f, { passive: true });
+  return () => window.removeEventListener("scroll", f);
+};
+
+/** Appears once the reader is more than a screen away from the top. */
+function ToTop() {
+  const { t } = useSite();
+  const far = useSyncExternalStore(onScroll, () => window.scrollY > window.innerHeight, () => false);
+  return (
+    far && (
+      <button type="button" className="to-top" aria-label={t.top} title={t.top} onClick={() => window.scrollTo({ top: 0 })}>
+        <Icon name="up" size={24} />
+      </button>
+    )
+  );
+}
 
 export default function Footer() {
+  const { t } = useSite();
+  const { data } = useData("/data/latest.json");
   return (
-    <footer className="site-footer">
-      <div className="inner">
-        <div>
-          <h3>Varsha · वर्षा</h3>
+    <>
+      <footer className="footer">
+        <div className="wrap">
+          <nav aria-label={t.footer.links}>
+            <ul className="footer-links">
+              {LINKS.map(([k, href]) => (
+                <li key={k}>
+                  <Link href={href} prefetch={false}>
+                    {t.footer[k]}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <a href={`${BASE}/data-status/#files`}>{t.footer.api}</a>
+              </li>
+            </ul>
+          </nav>
+          <div className="footer-main">
+            <div>
+              <p className="team">{t.footer.built}</p>
+              <p>{t.footer.winners}</p>
+            </div>
+            <div>
+              <p>{t.footer.for}</p>
+              <p>
+                <small>{t.footer.sources}</small>
+              </p>
+            </div>
+          </div>
           <p>
-            Probabilistic 1–4 week outlooks of monsoon onset, false onset, dry spells and heavy rain at block and
-            panchayat level, with crop advisories in Telugu, Hindi and English.
+            <small>{data && say(t.footer.updated, { date: timeText(t, data.generated) })}</small>
           </p>
-          <p>Advisories reach farmers by SMS / WhatsApp only after review by an extension officer.</p>
         </div>
-        <div>
-          <h3>Quick links</h3>
-          <ul>
-            <li><Link href="/">Risk map</Link></li>
-            <li><Link href="/farmer">Farmer view</Link></li>
-            <li><Link href="/officer">Officer console</Link></li>
-            <li><Link href="/replay">2023 Kharif replay</Link></li>
-            <li><Link href="/skill">Forecast verification</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h3>About this prototype</h3>
-          <p>Smart India Hackathon 2026 · Problem Statement 26086</p>
-          <p>Ministry of Earth Sciences, Government of India</p>
-          <p>Pilot region: Mahbubnagar, Nalgonda and Medak districts, Telangana.</p>
-        </div>
-      </div>
-      <div className="bottom">
-        <div className="inner">
-          <span>Prototype for demonstration — not an official forecast or advisory service.</span>
-          <span>Basemap © OpenStreetMap contributors</span>
-        </div>
-      </div>
-    </footer>
+      </footer>
+      <ToTop />
+    </>
   );
 }

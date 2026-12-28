@@ -1,172 +1,217 @@
 """
-Varsha — Model training, hindcast verification and artifact export.
+Varsha: train and verify the hybrid model on real seasons.
 
-    python -m models.train                # train on 1991-2022, verify, save
-    python -m models.train --folds 4      # number of leave-years-out folds
+    python -m models.train ensembles     post-process every archived ensemble run   (~3 min)
+    python -m models.train statistical   LightGBM, out-of-sample for every year     (~5 min)
+    python -m models.train blend         blend, verify, write artifacts             (~2 min)
+    python -m models.train all
 
-Steps
-  1. Load block climate (real indices; real or simulated rainfall)
-  2. Fit the active/break HMM (unsupervised)
-  3. Build labelled feature rows (block x issue date x horizon)
-  4. Leave-years-out cross-validation -> out-of-fold hindcasts
-     (climatology reference is refit without the test years each fold)
-  5. Cross-fitted isotonic calibration -> honest skill scores
-  6. Final model on all training years + calibrators from all OOF hindcasts
-  7. Independent check on the held-out demo season (2023)
-  8. Save artifacts/models/varsha_model.joblib (+ skill_report.json)
+Hindcasts for a season never use that season: not in the quantile maps, the
+climatology, the trees or the blend weights.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
-import logging
+import os
+import sys
 import time
-from datetime import datetime, timezone
-from pathlib import Path
+from concurrent.futures import ProcessPoolExecutor
+from datetime import date, timedelta
 
-import joblib
 import numpy as np
-import pandas as pd
 
-from data.sources import DEMO_YEAR, FIRST_YEAR, load_blocks, load_climate
-from models import events as ev
-from models.baselines.climatology import Climatology
-from models.downscaling.hybrid import HybridDownscaler, enforce_consistency
-from models.features import CLIM_COLS, build_training_frame
-from models.hmm.regime import RegimeHMM
-from models.verification import skill as sk
+from data import observations
+from data.paths import MODEL_DIR, cache_dir
+from impact import sowing
+from models import dynamical, events as ev, statistical as st, verify
+from models.climatology import Climatology
+from models.regime import SPELLS, StateNormals, ensemble_outlook
 
-logger = logging.getLogger("varsha.train")
+FIRST_S2S_YEAR = 2021
+ECMWF_AGE = (6, 11)                    # days old on the issue date, as in live use
+S2S_KEYS = ("dry", "long_dry", "heavy", "very_heavy", "below", "above", "onset")
+REGIME_KEYS = {"active": 28, "breaks": 28, "spell": len(SPELLS)}
+WORKERS = max(1, min(4, (os.cpu_count() or 2) // 2))
+THREADS = max(1, (os.cpu_count() or 3) // 4)
+TRAIN_FROM = {"heavy": 2004}           # the older grid smooths cloudbursts, so its heavy-rain labels are too few
 
-ROOT = Path(__file__).resolve().parents[1]
-ARTIFACT_DIR = ROOT / "artifacts" / "models"
-BUNDLE_PATH = ARTIFACT_DIR / "varsha_model.joblib"
-MODEL_VERSION = "varsha-hybrid-1.0"
-
-
-def _with_clim(df: pd.DataFrame, clim: Climatology) -> pd.DataFrame:
-    out = df.drop(columns=[c for c in CLIM_COLS if c in df], errors="ignore")
-    return pd.concat([out, clim.lookup_frame(out)], axis=1)
+_ctx: dict = {}
 
 
-def train(train_years: list[int] | None = None, folds: int = 4, issue_step: int = 3,
-          save: bool = True) -> dict:
+def context():
+    if not _ctx:
+        obs = observations.load(include_recent=False)
+        _ctx["obs"], _ctx["clim"] = obs, Climatology(obs)
+        _ctx["run"] = ev.dry_run_length(obs.rain)
+        _ctx["normals"] = StateNormals(obs)
+    return _ctx["obs"], _ctx["clim"], _ctx["run"]
+
+
+def archived(model: str) -> list[date]:
+    files = cache_dir("s2s", model).glob("????????.npz")
+    return sorted(date(int(f.stem[:4]), int(f.stem[4:6]), int(f.stem[6:])) for f in files)
+
+
+# --- 1. Ensembles --------------------------------------------------------------------
+
+def _hist_job(args):
+    model, inits = args
+    out: dict[int, np.ndarray] = {}
+    for d in inits:
+        h = dynamical.model_histogram(model, d)
+        out[d.year] = out.get(d.year, 0) + h
+    return out
+
+
+def _feature_job(args):
+    model, year, pairs, hist = args
+    obs, clim, _ = context()
+    qmap = dynamical.QuantileMap(hist, dynamical.observed_histogram(obs, dynamical.ARCHIVE_FROM[model], year), clim.W)
+    res = []
+    for issue, init in pairs:
+        paths = dynamical.member_paths(model, init, qmap)[(issue - init).days:]
+        c = clim.for_issue(issue, exclude=year)
+        f = dynamical.features(paths, obs, issue, clim.threshold, c["quantiles"][:, [3, 5]],
+                               st.onset_waiting(obs, clim, issue))
+        o = ensemble_outlook([paths], obs, _ctx["normals"], issue)
+        for k, n in REGIME_KEYS.items():
+            f[k] = o[k].astype(np.float32) if o else np.full(n, np.nan, np.float32)
+        f["survival"] = (sowing.survival_share(paths, obs, issue) if sowing.in_season(issue)
+                         else np.full((len(sowing.COMBOS), len(obs.lgd)), np.nan, np.float32))
+        res.append((issue, f))
+    return res
+
+
+def ensembles():
+    obs, clim, _ = context()
     t0 = time.time()
-    train_years = train_years or list(range(FIRST_YEAR, DEMO_YEAR))
-    cd = load_climate()
-    blocks = load_blocks()
-    logger.info("Climate loaded: %s seasons, sources=%s", len(set(cd.dates.year)), cd.sources)
-
-    hmm = RegimeHMM.fit_climate(cd, train_years)
-    logger.info("HMM fitted: mean active spell %.1f d, break spell %.1f d",
-                hmm.expected_durations()["active_days"], hmm.expected_durations()["break_days"])
-
-    base = build_training_frame(cd, train_years, blocks, clim=None, hmm=hmm, issue_step=issue_step)
-    logger.info("Training rows: %d (%.0fs)", len(base), time.time() - t0)
-
-    # ── Leave-years-out cross-validation ──
-    fold_of = {y: i % folds for i, y in enumerate(train_years)}
-    base["fold"] = base["year"].map(fold_of)
-    oof_parts = []
-    for k in range(folds):
-        tr_years = [y for y in train_years if fold_of[y] != k]
-        clim_k = Climatology.fit(cd, tr_years, blocks)
-        tr = _with_clim(base[base["fold"] != k], clim_k)
-        te = _with_clim(base[base["fold"] == k], clim_k)
-        m = HybridDownscaler().fit(tr, quantiles=[0.1, 0.5, 0.9])
-        raw = m.predict_raw(te)
-        part = te[["block_id", "issue_date", "year", "horizon", "doy", "fold", "total"] + ev.EVENT_KEYS + CLIM_COLS].copy()
-        for c in raw.columns:
-            part[c.replace("prob_", "raw_") if c.startswith("prob_") else c] = raw[c].values
-        oof_parts.append(part)
-        logger.info("Fold %d/%d done (%.0fs)", k + 1, folds, time.time() - t0)
-    oof = pd.concat(oof_parts, ignore_index=True)
-
-    # Cross-fitted calibration for honest skill numbers
-    cal = []
-    for k in range(folds):
-        helper = HybridDownscaler()
-        helper.set_calibration(oof[oof["fold"] != k])
-        part = oof[oof["fold"] == k].copy()
-        for e in ev.EVENT_KEYS:
-            iso = helper.calibrators.get(e)
-            part[f"prob_{e}"] = iso.predict(part[f"raw_{e}"]) if iso is not None else part[f"raw_{e}"]
-        cal.append(part)
-    oof_cal = pd.concat(cal, ignore_index=True)
-    oof_cal["rainfall_q10"] = oof_cal["rainfall_q10"]
-    cons = enforce_consistency(oof_cal[[c for c in oof_cal.columns if c.startswith("prob_")] +
-                                       ["rainfall_q10", "rainfall_median", "rainfall_q90"]], oof_cal)
-    oof_cal[cons.columns] = cons
-    hindcast = sk.summarise(oof_cal)
-    blocks_skill = sk.block_skill(oof_cal)
-
-    # ── Final model ──
-    clim = Climatology.fit(cd, train_years, blocks)
-    full = _with_clim(base, clim)
-    model = HybridDownscaler().fit(full)
-    model.set_calibration(oof)
-
-    # ── Held-out demo season ──
-    holdout = {}
-    if DEMO_YEAR in set(cd.dates.year):
-        te = build_training_frame(cd, [DEMO_YEAR], blocks, clim=clim, hmm=hmm, issue_step=1)
-        pred = model.predict(te)
-        hold = pd.concat([te.reset_index(drop=True), pred.reset_index(drop=True)], axis=1)
-        holdout = sk.summarise(hold)
-
-    bundle = {
-        "model": model,
-        "climatology": clim,
-        "hmm": hmm.to_dict(),
-        "skill": {"hindcast": hindcast, "blocks": blocks_skill, f"holdout_{DEMO_YEAR}": holdout},
-        "train_years": train_years,
-        "model_version": f"{MODEL_VERSION}+{datetime.now(timezone.utc):%Y%m%d}",
-        "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "sources": cd.sources,
-        "is_synthetic": bool(cd.is_synthetic),
-        "features": model.features,
-        "n_training_rows": int(len(base)),
-    }
-    if save:
-        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
-        joblib.dump(bundle, BUNDLE_PATH, compress=3)
-        with open(ARTIFACT_DIR / "skill_report.json", "w", encoding="utf-8") as f:
-            json.dump({k: v for k, v in bundle.items() if k in ("skill", "model_version", "trained_at",
-                                                                  "train_years", "sources", "n_training_rows")},
-                      f, indent=1, default=float)
-        logger.info("Saved %s (%.0fs total)", BUNDLE_PATH, time.time() - t0)
-    _log_summary(hindcast, holdout)
-    return bundle
+    gefs = [d for d in archived("gefs") if d.year >= FIRST_S2S_YEAR and d <= obs.last_day]
+    ecmwf = archived("ecmwf")
+    pairs = {"gefs": [(d, d) for d in gefs], "ecmwf": []}
+    for d in gefs:
+        ok = [i for i in ecmwf if ECMWF_AGE[0] <= (d - i).days <= ECMWF_AGE[1]]
+        if ok:
+            pairs["ecmwf"].append((d, ok[-1]))
+    with ProcessPoolExecutor(WORKERS) as ex:
+        for model, runs in (("gefs", gefs), ("ecmwf", ecmwf)):
+            hist: dict[int, np.ndarray] = {}
+            for part in ex.map(_hist_job, [(model, runs[i::16]) for i in range(16)]):
+                for y, h in part.items():
+                    hist[y] = hist.get(y, 0) + h
+            total = sum(hist.values())
+            np.savez_compressed(cache_dir("train") / f"hist_{model}.npz", total=total)
+            jobs = []
+            for y in sorted({i.year for i, _ in pairs[model]}):
+                p = [x for x in pairs[model] if x[0].year == y]
+                h = total - hist.get(y, 0)
+                jobs += [(model, y, p[k::3], h) for k in range(3)]
+            rows = sorted((r for part in ex.map(_feature_job, jobs) for r in part), key=lambda r: r[0])
+            n, M = len(rows), len(obs.lgd)
+            out = {k: np.full((n, ev.WEEKS, M), np.nan, np.float32) for k in S2S_KEYS}
+            for k in ("quantiles", "longest", "survival", *REGIME_KEYS):
+                out[k] = np.stack([f[k] for _, f in rows]).astype(np.float32)
+            for i, (_, f) in enumerate(rows):
+                for k in S2S_KEYS:
+                    if k in f:
+                        out[k][i] = f[k]
+            np.savez_compressed(cache_dir("train") / f"features_{model}.npz",
+                                issues=np.array([d.isoformat() for d, _ in rows]), **out)
+            print(f"{model}: {n} forecasts post-processed, {time.time() - t0:.0f}s", flush=True)
 
 
-def _log_summary(hindcast: dict, holdout: dict):
-    logger.info("Hindcast skill (leave-years-out, BSS vs block climatology / AUC):")
-    for e, by_h in hindcast["by_event"].items():
-        cells = "  ".join(f"w{h // 7 if h < 30 else 4}: {m['bss']:+.2f}/{m['auc']:.2f}" for h, m in by_h.items())
-        logger.info("  %-16s %s", e, cells)
-    if holdout:
-        logger.info("Held-out %s season:", DEMO_YEAR)
-        for e, by_h in holdout["by_event"].items():
-            cells = "  ".join(f"{h}d: {m['bss']:+.2f}" for h, m in by_h.items())
-            logger.info("  %-16s %s", e, cells)
+# --- 2. Statistical model ---------------------------------------------------------------
+
+def _stat_table(columns_per_issue: int = 98):
+    """Features, labels and climatology for every issue date since 1992 (random mandals each time)."""
+    obs, clim, run = context()
+    rng = np.random.default_rng(11)
+    dates = list(st.issue_dates(1992, obs.last_day - timedelta(days=36)))
+    X, Y, B, years = [], {k: [] for k in st.EVENTS}, {k: [] for k in st.EVENTS}, []
+    for d in dates:
+        cols = np.sort(rng.choice(len(obs.lgd), columns_per_issue, replace=False))
+        c = st.climatology_for(clim, d, exclude=d.year)
+        lab = st.labels(obs, clim, d, run, c["quantiles"][:, [3, 5]])
+        if lab is None:
+            continue
+        X.append(st.feature_block(obs, clim, d, cols))
+        for k in st.EVENTS:
+            if k in lab and k in c:
+                y = lab[k][:, cols].astype(np.float32)
+                if k == "onset":
+                    y = np.where(lab["onset_valid"][:, cols], y, np.nan)
+                Y[k].append(y)
+                B[k].append(st.logit(c[k][:, cols]).astype(np.float32))
+            else:
+                Y[k].append(np.full((ev.WEEKS, columns_per_issue), np.nan, np.float32))
+                B[k].append(np.zeros((ev.WEEKS, columns_per_issue), np.float32))
+        years.append(d.year)
+    return np.stack(X), {k: np.stack(v) for k, v in Y.items()}, {k: np.stack(v) for k, v in B.items()}, np.array(years)
 
 
-def load_bundle(path: Path = BUNDLE_PATH) -> dict | None:
-    if not path.exists():
-        return None
-    return joblib.load(path)
+def _folds(years: np.ndarray) -> list[tuple[int, ...]]:
+    old = [tuple(range(y, min(y + 3, FIRST_S2S_YEAR))) for y in range(1992, FIRST_S2S_YEAR, 3)]
+    return old + [(y,) for y in range(FIRST_S2S_YEAR, years.max() + 1)]
 
 
-def main():
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
-    ap = argparse.ArgumentParser(description="Train the Varsha hybrid model")
-    ap.add_argument("--folds", type=int, default=4)
-    ap.add_argument("--issue-step", type=int, default=3)
-    args = ap.parse_args()
-    train(folds=args.folds, issue_step=args.issue_step)
+def _stat_job(event: str):
+    f = np.load(cache_dir("train") / "stat_table.npz")
+    X, y, b, years = f["X"], f[f"y_{event}"], f[f"b_{event}"], f["years"]
+    obs, clim, _ = context()
+    usable = years >= TRAIN_FROM.get(event, 0)
+    pred = np.full(y.shape, np.nan, np.float32)
+    full: dict[str, np.ndarray] = {}
+    for fold in _folds(years):
+        test = np.isin(years, fold)
+        ok = np.isfinite(y) & (~test & usable)[:, None, None]
+        m = st.fit(event, X[ok], y[ok], b[ok], threads=THREADS)
+        if test.any():
+            pred[test] = st.predict(m, X[test], b[test], threads=THREADS)
+        if fold[0] >= FIRST_S2S_YEAR:                                   # every mandal for the replay seasons
+            for d in st.issue_dates(fold[0], date(fold[0], 10, 31)):
+                if d > obs.last_day:
+                    continue
+                c = st.climatology_for(clim, d, exclude=d.year)
+                if event in c:
+                    full[d.isoformat()] = st.predict(m, st.feature_block(obs, clim, d), st.logit(c[event]), threads=THREADS)
+    ok = np.isfinite(y) & usable[:, None, None]
+    final = st.fit(event, X[ok], y[ok], b[ok], threads=THREADS)
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    final.save_model(str(MODEL_DIR / f"{event}.lgb.txt"))
+    gain = dict(zip(st.FEATURES, final.feature_importance("gain").tolist()))
+    np.savez_compressed(cache_dir("train") / f"ml_{event}.npz", pred=pred, issues=np.array(list(full)),
+                        full=np.stack(list(full.values())) if full else np.zeros(0))
+    seen = np.isfinite(pred) & np.isfinite(y)
+    p, q, ref = pred[seen], y[seen], 1 / (1 + np.exp(-b[seen]))
+    return event, round(verify.bss(p, q, ref), 4), gain
+
+
+def statistical(only: list[str] | None = None):
+    """All events, or only the named ones (reusing the table and the other results)."""
+    t0 = time.time()
+    summary = cache_dir("train") / "stat_summary.json"
+    res = json.loads(summary.read_text()) if only and summary.exists() else {}
+    if not only:
+        X, Y, B, years = _stat_table()
+        np.savez(cache_dir("train") / "stat_table.npz", X=X, years=years,
+                 **{f"y_{k}": v for k, v in Y.items()}, **{f"b_{k}": v for k, v in B.items()})
+        print(f"table {X.shape}, {time.time() - t0:.0f}s", flush=True)
+    with ProcessPoolExecutor(3) as ex:
+        for event, score, gain in ex.map(_stat_job, only or st.EVENTS):
+            total = sum(gain.values()) or 1
+            res[event] = {"bss_1992_on": score,
+                          "importance": {g: round(sum(gain[f] for f in fs) / total, 3) for g, fs in st.GROUPS.items()}}
+            print(event, "out-of-sample BSS since 1992:", score, f"{time.time() - t0:.0f}s", flush=True)
+    summary.write_text(json.dumps(res, indent=1))
 
 
 if __name__ == "__main__":
-    np.seterr(all="ignore")
-    main()
+    step = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if step in ("ensembles", "all"):
+        ensembles()
+    if step in ("statistical", "all"):
+        statistical(sys.argv[2:])
+    if step in ("blend", "all"):
+        from models.finalise import finalise
+
+        finalise()

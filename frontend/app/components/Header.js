@@ -1,98 +1,180 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { daysBetween } from "@/app/lib/advice";
+import { remember, useData, useQuery, useRemembered, useSavedCopy } from "@/app/lib/data";
+import { dayText, Go, LANGS, say, setLang, TEXT, todayIST, useDocument, useForecast, useSite } from "@/app/lib/site";
+import { Choice, Dialog } from "./Basics";
+import { Icon, Logo } from "./Icons";
+import { PlaceSearch, useOpenPlace } from "./Place";
 
-const LINKS = [
-  { href: "/", label: "Risk map" },
-  { href: "/farmer", label: "Farmer view" },
-  { href: "/officer", label: "Officer console" },
-  { href: "/replay", label: "2023 replay" },
-  { href: "/skill", label: "Skill" },
-];
+export const PAGES = ["home", "farmer", "maps", "messages", "bulletin", "season", "accuracy", "about", "officer"];
+export const pathOf = (page) => (page === "home" ? "/" : `/${page}/`);
 
-const FONT_SIZES = [
-  ["sm", "A-", "14px", "Decrease text size"],
-  ["md", "A", "15px", "Normal text size"],
-  ["lg", "A+", "17px", "Increase text size"],
-];
-
-function TextSize() {
-  const [size, setSize] = useState("md");
-  useEffect(() => {
-    let s = "md";
-    try { s = localStorage.getItem("varsha.fs") || "md"; } catch { /* storage unavailable */ }
-    apply(s);
-  }, []);
-  function apply(k) {
-    const px = FONT_SIZES.find((f) => f[0] === k)?.[2] || "15px";
-    document.documentElement.style.setProperty("--base-fs", px);
-    setSize(k);
-    try { localStorage.setItem("varsha.fs", k); } catch { /* storage unavailable */ }
-  }
+function LookDialog({ open, onClose }) {
+  const { t } = useSite();
+  const look = useRemembered("varsha.look") || {};
+  const set = (k, v) => remember("varsha.look", { ...look, [k]: v });
   return (
-    <span className="fs" role="group" aria-label="Text size">
-      {FONT_SIZES.map(([k, l, , title]) => (
-        <button key={k} type="button" title={title} aria-pressed={size === k} className={size === k ? "active" : ""} onClick={() => apply(k)}>{l}</button>
-      ))}
-    </span>
+    <Dialog title={t.look.title} open={open} onClose={onClose}>
+      <div className="stack">
+        <fieldset className="field">
+          <legend>{t.look.size}</legend>
+          <Choice label={t.look.size} value={look.size || ""} onChange={(v) => set("size", v)} options={[["", t.look.normal], ["large", t.look.large], ["larger", t.look.larger]]} />
+        </fieldset>
+        {[["contrast", "high", t.look.contrast], ["links", "on", t.look.links], ["spacing", "on", t.look.spacing]].map(([k, on, label]) => (
+          <label key={k} className="check">
+            <input type="checkbox" checked={Boolean(look[k])} onChange={(e) => set(k, e.target.checked ? on : "")} /> {label}
+          </label>
+        ))}
+        <button type="button" className="button" onClick={() => remember("varsha.look", null)}>
+          {t.look.reset}
+        </button>
+      </div>
+    </Dialog>
   );
 }
 
-function RainMark() {
+function LanguageDialog({ open, onClose }) {
+  const { t, lang } = useSite();
   return (
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <path d="M9.5 19.5a5.5 5.5 0 0 1-.6-10.97A7.5 7.5 0 0 1 23.3 9.6 5 5 0 0 1 23 19.5H9.5Z" fill="#fff" />
-      <path d="M11 22.5l-1.2 3M16 22.5l-1.2 3M21 22.5l-1.2 3" stroke="#ff9933" strokeWidth="2" strokeLinecap="round" />
-    </svg>
+    <Dialog title={t.chooseLanguage} open={open} onClose={onClose}>
+      <ul className="list">
+        {LANGS.map((l) => (
+          <li key={l} lang={l}>
+            <button
+              type="button"
+              aria-pressed={l === lang}
+              onClick={() => {
+                setLang(l);
+                onClose();
+              }}
+            >
+              {TEXT[l].name}
+              {l === lang && <Icon name="tick" />}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Dialog>
   );
 }
 
-export default function Header({ right = null }) {
+function PastNotice() {
+  const { t, on } = useSite();
+  const [, change] = useQuery();
+  const latest = useForecast(on && "latest.json");
+  if (!on || latest.error?.status === 404) return null;
+  return (
+    <div className="past" role="status">
+      <div className="wrap">
+        <Icon name="clock" />
+        <span>{say(t.past.text, { date: dayText(t, on, true) })}</span>
+        <a
+          href="?"
+          onClick={(e) => {
+            e.preventDefault();
+            change({ on: null }, true);
+          }}
+        >
+          {t.past.back}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function SavedNotice() {
+  const { t } = useSite();
+  if (!useSavedCopy()) return null;
+  return (
+    <div className="past" role="status">
+      <div className="wrap">
+        <Icon name="phone" />
+        <span>{t.saved}</span>
+      </div>
+    </div>
+  );
+}
+
+const FRESH_DAYS = 3; // the same limit as in /api/health
+
+/** No new forecast for days: the daily run fails, or this is a copy that nobody renews. */
+function OldNotice() {
+  const { t, on } = useSite();
+  const latest = useData("/data/latest.json");
+  const n = latest.data ? daysBetween(latest.data.issue, todayIST()) : 0;
+  if (on || n <= FRESH_DAYS) return null;
+  return (
+    <div className="past" role="status">
+      <div className="wrap">
+        <Icon name="clock" />
+        <span>{say(t.old, { n, date: dayText(t, latest.data.issue, true) })}</span>
+      </div>
+    </div>
+  );
+}
+
+export default function Header() {
+  useDocument();
+  const { t } = useSite();
   const path = usePathname();
+  const openPlace = useOpenPlace();
+  const [menu, setMenu] = useState(false);
+  const [dialog, setDialog] = useState(null);
+  const here = path.replace(/^\/|\/$/g, "") || "home";
   return (
     <>
-      <a href="#main-content" className="skip-link">Skip to main content</a>
-      <div className="tricolor" aria-hidden="true" />
-      <div className="gov-strip">
-        <div className="gov-strip-inner">
-          <div className="goi">
-            <span lang="hi">भारत सरकार</span><span className="sep">|</span><span>Government of India</span>
-            <span className="sep hide-xs">|</span><span className="hide-xs">Ministry of Earth Sciences</span>
-          </div>
+      <a className="skip" href="#main">
+        {t.skip}
+      </a>
+      <header className="header">
+        <div className="wrap">
+          <Go href="/" className="brand">
+            <Logo />
+            <span>
+              <small>{t.brand.over}</small>
+              <strong>{t.brand.name}</strong>
+              <small className="tag">{t.brand.tag}</small>
+            </span>
+          </Go>
+          <PlaceSearch header onPick={openPlace} />
           <div className="tools">
-            <a href="#main-content" className="hide-xs">Skip to main content</a>
-            <TextSize />
+            <Link href="/sitemap/" prefetch={false} className="tool wide-only" aria-label={t.sitemap} title={t.sitemap}>
+              <Icon name="sitemap" size={24} />
+            </Link>
+            <button type="button" className="tool" onClick={() => setDialog("language")} aria-label={t.language} title={t.language}>
+              <Icon name="language" size={24} />
+            </button>
+            <button type="button" className="tool" onClick={() => setDialog("look")} aria-label={t.access} title={t.access}>
+              <Icon name="access" size={24} />
+            </button>
           </div>
         </div>
-      </div>
-      <header className="app-header">
-        <div className="masthead-inner">
-          <Link href="/" className="brand">
-            <span className="brand-mark"><RainMark /></span>
-            <div className="brand-text">
-              <p className="brand-kicker">Ministry of Earth Sciences · Government of India</p>
-              <h1 className="brand-title">Varsha<span className="hi" lang="hi">वर्षा</span></h1>
-              <p className="brand-sub">Monsoon Onset &amp; Break Outlook — block &amp; panchayat level agro-advisories</p>
-            </div>
-          </Link>
-          <div className="header-right">{right}</div>
-        </div>
-        <nav className="gov-nav" aria-label="Main">
-          <div className="gov-nav-inner">
-            <div className="nav">
-              {LINKS.map((l) => (
-                <Link key={l.href} href={l.href} className={path === l.href ? "active" : ""} aria-current={path === l.href ? "page" : undefined}>
-                  {l.label}
-                </Link>
-              ))}
-            </div>
-            <span className="nav-meta">Kharif season · Telangana pilot</span>
-          </div>
-        </nav>
       </header>
-      <div id="main-content" tabIndex={-1} />
+      <nav className="nav" aria-label={t.menu}>
+        <div className="wrap">
+          <button type="button" className="nav-toggle" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
+            <Icon name={menu ? "close" : "menu"} size={24} /> {t.menu}
+          </button>
+          <ul id="menu" className={menu ? "open" : ""}>
+            {PAGES.map((p) => (
+              <li key={p}>
+                <Go href={pathOf(p)} aria-current={p === here ? "page" : undefined} onClick={() => setMenu(false)}>
+                  {t.nav[p]}
+                </Go>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+      <PastNotice />
+      <OldNotice />
+      <SavedNotice />
+      <LanguageDialog open={dialog === "language"} onClose={() => setDialog(null)} />
+      <LookDialog open={dialog === "look"} onClose={() => setDialog(null)} />
     </>
   );
 }

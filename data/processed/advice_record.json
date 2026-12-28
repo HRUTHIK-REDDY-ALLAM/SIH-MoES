@@ -1,0 +1,83 @@
+{
+ "seasons": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "forecasts": 314,
+ "rules": {
+  "wait_rain": {
+   "given": 86930,
+   "right": 0.244,
+   "usual": 0.149
+  },
+  "wait_dry": {
+   "given": 4393,
+   "right": 0.333,
+   "usual": 0.149
+  },
+  "sow_now": {
+   "given": 77211,
+   "right": 0.969,
+   "usual": 0.851
+  },
+  "paddy_go": {
+   "given": 41903,
+   "right": 0.733,
+   "usual": 0.677
+  },
+  "paddy_wait": {
+   "given": 9841,
+   "right": 0.553,
+   "usual": 0.212
+  },
+  "seedling_dry": {
+   "given": 55147,
+   "right": 0.548,
+   "usual": 0.213
+  },
+  "crop_irrigate": {
+   "given": 72650,
+   "right": 0.683,
+   "usual": 0.312
+  },
+  "crop_conserve": {
+   "given": 105565,
+   "right": 0.649,
+   "usual": 0.312
+  },
+  "paddy_dry": {
+   "given": 65439,
+   "right": 0.652,
+   "usual": 0.304
+  },
+  "heavy_rain": {
+   "given": 201316,
+   "right": 0.313,
+   "usual": 0.106
+  },
+  "harvest_rain": {
+   "given": 15547,
+   "right": 0.253,
+   "usual": 0.066
+  },
+  "harvest_dry": {
+   "given": 73441,
+   "right": 0.887,
+   "usual": 0.509
+  },
+  "crop_ok": {
+   "given": 824063,
+   "right": 0.707,
+   "usual": 0.587
+  },
+  "dry_later": {
+   "given": 74292,
+   "right": 0.62,
+   "usual": 0.312
+  }
+ }
+}
