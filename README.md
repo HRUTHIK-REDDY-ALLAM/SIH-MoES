@@ -1,4 +1,4 @@
-# Varsha (వర్ష)
+# Varsha 
 
 Monsoon outlook and crop advice for every mandal and village of Telangana, one to four weeks ahead.
 
